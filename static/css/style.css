@@ -485,6 +485,7 @@ body {
 .conflict-body h4 { font-size:.85rem; font-weight:700; margin-bottom:2px; }
 .conflict-body p  { font-size:.78rem; color:var(--gray-700); margin-bottom:5px; }
 .conflict-tip { font-size:.76rem; color:var(--teal-700); background:var(--teal-50); border-radius:6px; padding:5px 9px; display:inline-block; }
+.conflict-body p.conflict-between { font-size:.8rem; margin:4px 0 8px; }
 
 .routine-tabs { display:flex; gap:5px; margin-bottom:20px; background:var(--teal-50); border-radius:var(--radius-md); padding:4px; }
 .tab-btn {
@@ -810,3 +811,6 @@ body {
   .modal { padding:22px 18px; }
   .quiz-question { font-size:1.4rem; }
 }
+
+/* Store links (Cross Cleanse links out instead of selling) */
+a.shop-link { text-decoration:none; display:inline-block; text-align:center; white-space:nowrap; }

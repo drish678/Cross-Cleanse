@@ -2,8 +2,61 @@ from flask import Flask, render_template, request, jsonify
 import json
 import numpy as np
 import os
+import datetime
+from urllib.parse import quote_plus
+
+EVENTS_PATH = os.environ.get('EVENTS_PATH', os.path.join(os.path.dirname(__file__), 'data', 'events.jsonl'))
+
+DATABASE_URL = os.environ.get('DATABASE_URL')
 
 app = Flask(__name__)
+
+
+# ── Event storage ─────────────────────────────────────────────
+# With DATABASE_URL set (e.g. a free Neon or Supabase Postgres), events are
+# saved to the `events` table. Without it, they go to a local file, which
+# Render wipes on restart.
+_db_ready = False
+
+
+def _db_connect():
+    import psycopg
+    return psycopg.connect(DATABASE_URL, connect_timeout=5)
+
+
+def _ensure_table():
+    global _db_ready
+    if _db_ready:
+        return
+    with _db_connect() as conn:
+        conn.execute("""
+            CREATE TABLE IF NOT EXISTS events (
+                id      BIGSERIAL PRIMARY KEY,
+                ts      TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+                event   TEXT        NOT NULL,
+                session TEXT,
+                value   TEXT
+            )""")
+    _db_ready = True
+
+
+def save_event(record, line):
+    if DATABASE_URL:
+        try:
+            _ensure_table()
+            with _db_connect() as conn:
+                conn.execute(
+                    "INSERT INTO events (ts, event, session, value) VALUES (%s, %s, %s, %s)",
+                    (record['ts'], record['event'], record['session'],
+                     None if record['value'] is None else str(record['value'])))
+            return
+        except Exception as exc:  # never let tracking break the site
+            print(f'EVENT_DB_ERROR {exc}', flush=True)
+    try:
+        with open(EVENTS_PATH, 'a') as fh:
+            fh.write(line + '\n')
+    except OSError:
+        pass
 
 def load_products():
     base_path = os.path.dirname(__file__)
@@ -11,7 +64,22 @@ def load_products():
         curated = json.load(f)
     catalog_path = os.path.join(base_path, 'data', 'products_catalog.json')
     catalog = json.load(open(catalog_path)) if os.path.exists(catalog_path) else []
-    return curated + catalog
+    products = curated + catalog
+    for p in products:
+        p['shop_url'], p['shop_label'] = shop_link(p)
+    return products
+
+
+def shop_link(p):
+    """Where to send people to buy a product. Cross Cleanse doesn't sell anything.
+    Kaggle products came from Soko Glam, so they link to Soko Glam's search;
+    curated products link to a web search for the exact product."""
+    name, brand = p.get('name', ''), p.get('brand', '')
+    query = name if name.lower().startswith(brand.lower()) else f"{brand} {name}".strip()
+    if p.get('source') == 'catalog':
+        return 'https://sokoglam.com/search?q=' + quote_plus(p.get('name', '')), 'Find at Soko Glam'
+    return 'https://www.google.com/search?q=' + quote_plus(query), 'Find where to buy'
+
 
 PRODUCTS = load_products()
 
@@ -48,26 +116,47 @@ CONFLICT_RULES = [
 ]
 
 
-def detect_conflicts(product_ids):
+# Quiz answers for "current actives" -> ingredient names used in CONFLICT_RULES
+CURRENT_ACTIVES = {
+    "retinol":          {"label": "Your current retinoid",          "ingredients": ["retinol"]},
+    "vitamin_c":        {"label": "Your current vitamin C",         "ingredients": ["vitamin c"]},
+    "aha_bha":          {"label": "Your current AHA/BHA",           "ingredients": ["aha", "bha"]},
+    "benzoyl_peroxide": {"label": "Your current benzoyl peroxide",  "ingredients": ["benzoyl peroxide"]},
+}
+
+
+def detect_conflicts(product_ids, existing_actives=None):
+    """Check recommended products against each other AND against the actives
+    the user already uses (from the quiz)."""
     selected = [p for p in PRODUCTS if p['id'] in product_ids]
     all_ingredients = {}
     for p in selected:
         for ing in p['ingredients']:
             all_ingredients.setdefault(ing.lower(), []).append(p['name'])
 
+    current_labels = set()
+    for key in existing_actives or []:
+        active = CURRENT_ACTIVES.get(key)
+        if not active:
+            continue
+        current_labels.add(active['label'])
+        for ing in active['ingredients']:
+            all_ingredients.setdefault(ing, []).append(active['label'])
+
     found_conflicts = []
     for rule in CONFLICT_RULES:
         a_hits = [(ing, all_ingredients[ing]) for ing in rule['group_a'] if ing in all_ingredients]
         b_hits = [(ing, all_ingredients[ing]) for ing in rule['group_b'] if ing in all_ingredients]
         if a_hits and b_hits:
-            a_products = list({p for _, ps in a_hits for p in ps})
-            b_products = list({p for _, ps in b_hits for p in ps})
+            a_products = sorted({p for _, ps in a_hits for p in ps})
+            b_products = sorted({p for _, ps in b_hits for p in ps})
             found_conflicts.append({
                 'severity': rule['severity'],
                 'message': rule['message'],
                 'tip': rule['tip'],
                 'products_a': a_products,
-                'products_b': b_products
+                'products_b': b_products,
+                'involves_current': bool(current_labels & (set(a_products) | set(b_products)))
             })
     return found_conflicts
 
@@ -173,7 +262,7 @@ def build_routine(profile):
 
     # Conflict detection
     all_ids = [p['id'] for step in routine.values() for p in step]
-    conflicts = detect_conflicts(all_ids)
+    conflicts = detect_conflicts(all_ids, profile.get('existing_actives', []))
 
     # Bonus: weekly mask recommendation
     mask_candidates = [p for p in PRODUCTS if p['type'] == 'Mask']
@@ -219,8 +308,30 @@ def get_routine():
 @app.route('/api/conflicts', methods=['POST'])
 def check_conflicts():
     product_ids = request.json.get('product_ids', [])
-    conflicts = detect_conflicts(product_ids)
+    conflicts = detect_conflicts(product_ids, request.json.get('existing_actives', []))
     return jsonify({'conflicts': conflicts})
+
+
+# Anonymous usage tracking: no names, emails or quiz answers beyond the step reached
+ALLOWED_EVENTS = {'quiz_start', 'quiz_step', 'quiz_complete', 'confidence_rating', 'product_click'}
+
+
+@app.route('/api/event', methods=['POST'])
+def track_event():
+    data = request.get_json(silent=True, force=True) or {}
+    event = data.get('event')
+    if event not in ALLOWED_EVENTS:
+        return jsonify({'ok': False}), 400
+    record = {
+        'ts': datetime.datetime.utcnow().isoformat(timespec='seconds') + 'Z',
+        'event': event,
+        'session': str(data.get('session', ''))[:36],
+        'value': data.get('value') if isinstance(data.get('value'), (int, str)) else None,
+    }
+    line = json.dumps(record)
+    print('EVENT ' + line, flush=True)
+    save_event(record, line)
+    return jsonify({'ok': True})
 
 
 @app.route('/api/products', methods=['GET'])

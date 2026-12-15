@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Cross Cleanse — AI-Powered Skincare</title>
+  <title>Cross Cleanse — Personalized Skincare Routines</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,300;1,400&display=swap" rel="stylesheet" />
@@ -23,11 +23,6 @@
       <button class="nav-link" onclick="showSection('quiz')">Skin Quiz</button>
     </div>
     <div class="nav-actions">
-      <button class="btn-outline btn-sm" onclick="openAccountModal()">Sign In</button>
-      <button class="cart-btn" onclick="openCart()" title="Cart">
-        <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
-        <span class="cart-count hidden" id="cartCount">0</span>
-      </button>
     </div>
   </div>
 </nav>
@@ -44,11 +39,11 @@
     <div class="hero-content">
       <div class="powered-pill">
         <span class="ai-dot"></span>
-        Powered by AI
+        Ingredient-aware matching
       </div>
       <h1 class="hero-title">Skincare that actually cares about<br /><em>your skin</em></h1>
       <p class="hero-sub">
-        Answer 8 questions. Our AI builds a personalized AM + PM routine,
+        Answer 6 questions. Cross Cleanse builds a personalized AM + PM routine,
         flags ingredient conflicts, and recommends products matched to your exact profile — not generic picks.
       </p>
       <div class="hero-ctas">
@@ -61,11 +56,11 @@
 
   <!-- Trust strip -->
   <div class="trust-strip reveal">
-    <div class="trust-item"><span class="trust-num">60+</span><span class="trust-label">Curated Products</span></div>
+    <div class="trust-item"><span class="trust-num">290+</span><span class="trust-label">Products</span></div>
     <div class="trust-divider"></div>
-    <div class="trust-item"><span class="trust-num">4</span><span class="trust-label">AI Layers</span></div>
+    <div class="trust-item"><span class="trust-num">4</span><span class="trust-label">Conflict Rule Sets</span></div>
     <div class="trust-divider"></div>
-    <div class="trust-item"><span class="trust-num">100%</span><span class="trust-label">Personalized</span></div>
+    <div class="trust-item"><span class="trust-num">6</span><span class="trust-label">Quiz Questions</span></div>
     <div class="trust-divider"></div>
     <div class="trust-item"><span class="trust-num">Free</span><span class="trust-label">Skin Quiz</span></div>
   </div>
@@ -73,21 +68,21 @@
   <!-- AI Explanation -->
   <div class="ai-section">
     <div class="ai-section-inner">
-      <div class="ai-label-pill reveal">How the AI works</div>
-      <h2 class="section-title reveal">Four layers of intelligence<br />working together for your skin</h2>
+      <div class="ai-label-pill reveal">How it works</div>
+      <h2 class="section-title reveal">Four layers<br />working together for your skin</h2>
       <p class="section-sub reveal">Most skincare apps just show you a list of products. Cross Cleanse understands your skin, sequences a full routine, and catches dangerous ingredient combinations before they damage your skin barrier.</p>
 
       <div class="ai-grid stagger">
         <div class="ai-card">
           <div class="ai-card-num">01</div>
           <h3>Profile Builder</h3>
-          <p>Understands your skin type, concerns, lifestyle, and sensitivities through a focused 8-question quiz — no lengthy intake form required.</p>
+          <p>Understands your skin type, concerns, lifestyle, and sensitivities through a focused 6-question quiz — no lengthy intake form required.</p>
           <div class="ai-card-tag">Onboarding Quiz</div>
         </div>
         <div class="ai-card">
           <div class="ai-card-num">02</div>
           <h3>Catalog Recommender</h3>
-          <p>Matches products from a curated database to your profile using ingredient analysis and concern scoring — never generic top-10 lists.</p>
+          <p>Matches products from the catalog to your profile using ingredient analysis and concern scoring — never generic top-10 lists.</p>
           <div class="ai-card-tag">Ingredient Matching</div>
         </div>
         <div class="ai-card ai-card-highlight">
@@ -110,18 +105,18 @@
   <div class="ai-statement-section">
     <div class="ai-statement-inner">
       <div class="ai-statement-badge reveal">
-        AI-Powered Recommendation Engine
+        How Recommendations Work
       </div>
       <h2 class="ai-statement-title reveal">This isn't a quiz that leads to a product grid.</h2>
       <p class="ai-statement-body reveal">
-        Cross Cleanse runs a content-based recommendation engine trained on thousands of ingredient combinations.
+        Cross Cleanse scores every product against your skin type, concerns, budget and ingredient preferences.
         Every routine is sequenced in the correct application order, every product comes with a personalized reason,
         and every recommendation is cross-checked for ingredient conflicts — automatically.
       </p>
       <div class="ai-proof-grid stagger">
         <div class="ai-proof-item">
           <strong>Ingredient Analysis</strong>
-          <span>Products scored against your profile using cosine similarity on ingredient profiles</span>
+          <span>Products scored on how well their skin types, concerns and ingredients match your profile</span>
         </div>
         <div class="ai-proof-item">
           <strong>Conflict Protection</strong>
@@ -136,7 +131,7 @@
           <span>Correct application order: cleanse → tone → treat → eye → moisturise → protect</span>
         </div>
       </div>
-      <button class="btn-primary btn-large" onclick="showSection('quiz')">Get Your AI Routine →</button>
+      <button class="btn-primary btn-large" onclick="showSection('quiz')">Get Your Routine →</button>
     </div>
   </div>
 
@@ -149,7 +144,7 @@
           <div class="how-step-num">1</div>
           <div class="how-step-body">
             <h3>Take the Skin Quiz</h3>
-            <p>8 questions about your skin type, top concerns, budget, and sensitivities. Free, no account needed.</p>
+            <p>6 questions about your skin type, top concerns, budget, and sensitivities. Free, no account needed.</p>
           </div>
         </div>
         <div class="how-step-arrow">→</div>
@@ -157,15 +152,15 @@
           <div class="how-step-num">2</div>
           <div class="how-step-body">
             <h3>Get Your Routine</h3>
-            <p>AI builds your personalized AM + PM routine with conflict warnings and a "why" for every product.</p>
+            <p>Cross Cleanse builds your personalized AM + PM routine with conflict warnings and a "why" for every product.</p>
           </div>
         </div>
         <div class="how-step-arrow">→</div>
         <div class="how-step">
           <div class="how-step-num">3</div>
           <div class="how-step-body">
-            <h3>Add to Cart & Shop</h3>
-            <p>Add recommended products directly to your cart and checkout in one step — all on a single page.</p>
+            <h3>Shop at Trusted Retailers</h3>
+            <p>Each product links to a retailer where you can buy it. Cross Cleanse doesn't sell products itself.</p>
           </div>
         </div>
       </div>
@@ -177,7 +172,7 @@
     <div class="intake-teaser-inner">
       <div class="intake-tag">Optional · Non-intrusive</div>
       <h3>Want hyper-personalized results?</h3>
-      <p>After creating a free account, you can complete an optional skin profile essay. It helps our AI narrow results further — things like your climate, water type, and lifestyle that a quiz can't fully capture. Completely optional, takes 2 minutes, and you can skip it anytime.</p>
+      <p>After creating a free account, you can complete an optional skin profile essay. Coming soon: it will use things a quiz can't fully capture, like your climate, water type and lifestyle, to narrow results further. Completely optional, takes 2 minutes, and you can skip it anytime.</p>
     </div>
   </div>
 
@@ -198,8 +193,9 @@
       <div class="logo" style="margin-bottom:8px">
         <span class="logo-mark">✦</span><span>Cross Cleanse</span>
       </div>
-      <p>AI-powered skincare routines built for real people.</p>
-      <p class="footer-small">© 2026 Cross Cleanse · Free to use · Privacy-first</p>
+      <p>Personalized skincare routines built for real people.</p>
+      <p class="footer-small">Cross Cleanse doesn't sell products; links go to independent retailers. Recommendations are general skincare guidance, not medical advice. For persistent skin problems, see a dermatologist.</p>
+      <p class="footer-small">© 2026 Cross Cleanse · Free to use · Anonymous usage stats only</p>
     </div>
   </footer>
 
@@ -322,7 +318,7 @@
         <button class="option-card" data-field="existing_actives" data-value="benzoyl_peroxide" onclick="toggleOption(this)"><strong>Benzoyl Peroxide</strong><small>Common in acne treatments.</small></button>
         <button class="option-card" data-field="existing_actives" data-value="none_actives" onclick="toggleOption(this)"><strong>None yet</strong><small>I haven't added actives to my routine.</small></button>
       </div>
-      <button class="btn-primary" onclick="submitQuiz()">Build My AI Routine</button>
+      <button class="btn-primary" onclick="submitQuiz()">Build My Routine</button>
     </div>
   </div>
 </section>
@@ -335,11 +331,10 @@
     <div class="results-header">
       <button class="btn-ghost" onclick="showSection('quiz')">← Retake</button>
       <div>
-        <div class="powered-pill powered-pill-sm" style="margin-bottom:8px"><span class="ai-dot"></span> AI-Generated Routine</div>
+        <div class="powered-pill powered-pill-sm" style="margin-bottom:8px"><span class="ai-dot"></span> Your Matched Routine</div>
         <h1 class="results-title">Your Personalized Routine</h1>
         <p class="results-sub" id="results-sub"></p>
       </div>
-      <button class="btn-outline btn-sm" onclick="openAccountModal()">Save Routine</button>
     </div>
 
     <div id="conflicts-section" class="conflicts-section hidden"></div>
@@ -363,14 +358,9 @@
       <div class="routine-list" id="weekly-list"></div>
     </div>
 
-    <div class="cart-cta-bar" id="cartCtaBar" style="display:none">
-      <span id="cartCtaText">0 products in cart</span>
-      <button class="btn-primary" onclick="openCart()">Review Cart & Checkout →</button>
-    </div>
-
     <div class="confidence-card">
       <h3>Feel confident about your routine?</h3>
-      <p>Rate how confident you feel — this helps us improve the AI recommendations.</p>
+      <p>Rate how confident you feel about this routine.</p>
       <div class="confidence-rating">
         <div class="stars" id="confidence-stars">
           <span class="star" onclick="rateStar(1)">★</span>
@@ -393,9 +383,9 @@
     <div class="catalog-header">
       <div>
         <h1 class="page-title">Shop All Products</h1>
-        <p class="page-sub">Curated, AI-matched skincare across every routine step</p>
+        <p class="page-sub">Skincare matched to your profile across every routine step</p>
       </div>
-      <button class="btn-primary btn-sm" onclick="showSection('quiz')">Get AI Recommendations</button>
+      <button class="btn-primary btn-sm" onclick="showSection('quiz')">Get Recommendations</button>
     </div>
 
     <div class="catalog-layout">
@@ -486,126 +476,7 @@
 <!-- ══════════════════════════════════════
      CART SIDEBAR
 ══════════════════════════════════════ -->
-<div class="cart-overlay hidden" id="cartOverlay" onclick="closeCart()"></div>
-<div class="cart-sidebar" id="cartSidebar">
-  <div class="cart-sidebar-header">
-    <h2>Your Cart</h2>
-    <button class="cart-close" onclick="closeCart()">✕</button>
-  </div>
-  <div class="cart-sidebar-body" id="cartSidebarBody"></div>
-  <div class="cart-sidebar-footer" id="cartSidebarFooter"></div>
-</div>
 
-<!-- ══════════════════════════════════════
-     CHECKOUT PAGE
-══════════════════════════════════════ -->
-<section id="section-checkout" class="section">
-  <div class="checkout-container">
-    <div class="checkout-header">
-      <button class="btn-ghost" onclick="closeCheckout()">← Back to Cart</button>
-      <h1 class="page-title">Checkout</h1>
-      <div class="powered-pill powered-pill-sm"><span class="ai-dot"></span> Secure Checkout</div>
-    </div>
-
-    <div class="checkout-layout">
-      <!-- Form (all on one page) -->
-      <div class="checkout-form-wrap">
-        <div class="checkout-section-label">Contact & Account</div>
-        <div class="form-row">
-          <div class="form-group">
-            <label>Email address</label>
-            <input type="email" id="co-email" placeholder="you@example.com" />
-          </div>
-        </div>
-        <div class="form-row two-col">
-          <div class="form-group">
-            <label>First name</label>
-            <input type="text" id="co-first" placeholder="Jane" />
-          </div>
-          <div class="form-group">
-            <label>Last name</label>
-            <input type="text" id="co-last" placeholder="Doe" />
-          </div>
-        </div>
-        <div class="checkout-section-label" style="margin-top:24px">Shipping Address</div>
-        <div class="form-row">
-          <div class="form-group">
-            <label>Street address</label>
-            <input type="text" id="co-street" placeholder="123 Main Street" />
-          </div>
-        </div>
-        <div class="form-row two-col">
-          <div class="form-group">
-            <label>City</label>
-            <input type="text" id="co-city" placeholder="New York" />
-          </div>
-          <div class="form-group">
-            <label>State</label>
-            <input type="text" id="co-state" placeholder="NY" />
-          </div>
-        </div>
-        <div class="form-row two-col">
-          <div class="form-group">
-            <label>ZIP code</label>
-            <input type="text" id="co-zip" placeholder="10001" />
-          </div>
-          <div class="form-group">
-            <label>Country</label>
-            <select id="co-country">
-              <option>United States</option>
-              <option>Canada</option>
-              <option>United Kingdom</option>
-              <option>Australia</option>
-              <option>Other</option>
-            </select>
-          </div>
-        </div>
-
-        <div class="checkout-section-label" style="margin-top:24px">Payment</div>
-        <div class="form-row">
-          <div class="form-group">
-            <label>Card number</label>
-            <input type="text" id="co-card" placeholder="1234 5678 9012 3456" maxlength="19" oninput="formatCard(this)" />
-          </div>
-        </div>
-        <div class="form-row two-col">
-          <div class="form-group">
-            <label>Expiry</label>
-            <input type="text" id="co-expiry" placeholder="MM / YY" maxlength="7" oninput="formatExpiry(this)" />
-          </div>
-          <div class="form-group">
-            <label>CVV</label>
-            <input type="text" id="co-cvv" placeholder="123" maxlength="4" />
-          </div>
-        </div>
-
-        <div class="checkout-note">
-          <span>🔒</span> This is a demo — no real payment is processed. Your info stays private.
-        </div>
-        <button class="btn-primary btn-full" onclick="placeOrder()">Place Order →</button>
-      </div>
-
-      <!-- Order summary -->
-      <div class="order-summary" id="orderSummary"></div>
-    </div>
-  </div>
-</section>
-
-<!-- ══════════════════════════════════════
-     ORDER CONFIRMATION
-══════════════════════════════════════ -->
-<section id="section-confirmation" class="section">
-  <div class="confirmation-wrap">
-    <div class="confirmation-icon">✦</div>
-    <h1 class="confirmation-title">Order Placed!</h1>
-    <p class="confirmation-sub">Thank you — your skincare is on its way.</p>
-    <div class="confirmation-detail" id="confirmation-detail"></div>
-    <div class="confirmation-actions">
-      <button class="btn-primary" onclick="showSection('home')">Back to Home</button>
-      <button class="btn-outline" onclick="showSection('quiz')">Retake Quiz</button>
-    </div>
-  </div>
-</section>
 
 <!-- ══════════════════════════════════════
      ACCOUNT MODAL
@@ -636,8 +507,8 @@
     <!-- Optional intake -->
     <div class="intake-optional hidden" id="intakeOptional">
       <div class="intake-divider"><span>Optional — Skip anytime</span></div>
-      <h3 class="intake-title">Help the AI know you better</h3>
-      <p class="intake-desc">These questions are <strong>completely optional</strong> and non-intrusive. They help us narrow results beyond what the quiz can capture — think climate, lifestyle, skin history. You can skip this entirely and still get great recommendations.</p>
+      <h3 class="intake-title">Tell us more about your skin</h3>
+      <p class="intake-desc">These questions are <strong>completely optional</strong> and non-intrusive. In a future update they'll help narrow results beyond what the quiz can capture — think climate, lifestyle, skin history. You can skip this entirely and still get great recommendations.</p>
       <div class="form-group" style="margin-bottom:12px">
         <label>What's your climate like? <span class="optional-tag">optional</span></label>
         <select id="intake-climate">

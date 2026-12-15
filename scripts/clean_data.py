@@ -1,15 +1,22 @@
 """
-Cleans productlist.csv + productReviews.csv and outputs products_full.json
+Cleans productlist.csv + productReviews.csv and outputs data/products_catalog.json
 for the Cross Cleanse app.
+
+Source data: "Skin Care" dataset by taniadh on Kaggle (scraped from sokoglam.com)
+https://www.kaggle.com/datasets/taniadh/skin-care
+Download it and put both CSV files in data/raw/ before running:
+    python scripts/clean_data.py
 """
 import pandas as pd
 import json
 import re
 import os
 
+RAW_DIR = os.path.join(os.path.dirname(__file__), '..', 'data', 'raw')
+
 # ── Load ──────────────────────────────────────────────────────────────
-products = pd.read_csv('/Users/drishyasanghavi/Downloads/archive/productlist.csv')
-reviews  = pd.read_csv('/Users/drishyasanghavi/Downloads/archive/productReviews.csv')
+products = pd.read_csv(os.path.join(RAW_DIR, 'productlist.csv'))
+reviews  = pd.read_csv(os.path.join(RAW_DIR, 'productReviews.csv'))
 
 # ── Clean prices ──────────────────────────────────────────────────────
 def parse_price(p):

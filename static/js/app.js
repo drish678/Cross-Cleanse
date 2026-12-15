@@ -10,7 +10,18 @@ const CONFLICT_ICONS = { high:'🚨', medium:'⚠️', low:'ℹ️' };
 const STAR_LABELS = ['','Not confident at all','A little unsure','Getting there','Pretty confident','Very confident! 🎉'];
 
 // ── Navigation ──
+// ── Anonymous usage tracking (no names or quiz answers; a random id per visit) ──
+const SESSION_ID = (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : String(Math.random()).slice(2);
+function track(event, value) {
+  try {
+    const body = JSON.stringify({ event, session: SESSION_ID, value: value ?? null });
+    if (navigator.sendBeacon) navigator.sendBeacon('/api/event', new Blob([body], { type: 'application/json' }));
+    else fetch('/api/event', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body, keepalive: true });
+  } catch (e) { /* tracking must never break the site */ }
+}
+
 function showSection(name) {
+  if (name === 'quiz') track('quiz_start');
   document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
   document.getElementById('section-' + name).classList.add('active');
   window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -27,6 +38,7 @@ function updateProgress(step) {
   document.getElementById('progressLabel').textContent = step + ' of 6';
 }
 function showStep(n) {
+  if (n > 1) track('quiz_step', n);
   document.querySelectorAll('.quiz-step').forEach(s => s.classList.remove('active'));
   document.getElementById('step-' + n).classList.add('active');
   updateProgress(n);
@@ -101,6 +113,7 @@ async function submitQuiz() {
     const data = await res.json();
     clearInterval(iv); showLoading(false);
     renderResults(data); showSection('results');
+    track('quiz_complete');
   } catch(e) { clearInterval(iv); showLoading(false); showToast('Something went wrong — please try again'); }
 }
 
@@ -126,6 +139,7 @@ function renderConflicts(conflicts) {
       <div class="conflict-body">
         <h4>${c.severity==='high'?'Conflict Detected':c.severity==='medium'?'Potential Conflict':'Note'}</h4>
         <p>${c.message}</p>
+        ${(c.products_a && c.products_b) ? `<p class="conflict-between"><strong>Between:</strong> ${c.products_a.join(', ')} <em>and</em> ${c.products_b.join(', ')}</p>` : ''}
         <span class="conflict-tip">💡 ${c.tip}</span>
       </div>
     </div>`).join('');
@@ -153,9 +167,7 @@ function renderRoutineList(listId, products) {
       </div>
       <div class="product-meta">
         <div class="product-price">${price}</div>
-        <button class="add-to-cart-btn ${inC?'in-cart':''}" onclick="toggleCart(${p.id})" id="atc-${p.id}">
-          ${inC?'✓ In Cart':'+ Add to Cart'}
-        </button>
+        ${shopLink(p, 'add-to-cart-btn')}
       </div>
     </div>`;
   }).join('');
@@ -181,9 +193,7 @@ function renderWeekly(mask) {
       </div>
       <div class="product-meta">
         <div class="product-price">${price}</div>
-        <button class="add-to-cart-btn ${inC?'in-cart':''}" onclick="toggleCartMask(${mask.id})" id="atc-mask-${mask.id}">
-          ${inC?'✓ In Cart':'+ Add to Cart'}
-        </button>
+        ${shopLink(mask, 'add-to-cart-btn')}
       </div>
     </div>
     <div class="routine-intro" style="margin-top:12px">💡 Apply your weekly mask on a night when you're not using exfoliants or retinoids. Follow with your usual PM moisturiser.</div>`;
@@ -199,6 +209,7 @@ function showTab(name, btn) {
 
 // ── Stars ──
 function rateStar(n) {
+  track('confidence_rating', n);
   document.querySelectorAll('.star').forEach((s,i) => s.classList.toggle('lit', i < n));
   document.getElementById('star-label').textContent = STAR_LABELS[n]||'';
 }
@@ -236,7 +247,16 @@ function syncCartUI() {
   if (document.getElementById('cartSidebar').classList.contains('open')) renderCartSidebar();
 }
 
+// Cross Cleanse doesn't sell products: each product links out to a retailer.
+function shopLink(p, cls) {
+  if (!p.shop_url) return '';
+  const label = cls === 'catalog-add-btn' ? 'Shop ↗' : `${p.shop_label || 'Find where to buy'} ↗`;
+  return `<a class="${cls} shop-link" href="${p.shop_url}" target="_blank" rel="noopener noreferrer"
+            onclick="track('product_click', ${Number(p.id)});event.stopPropagation()">${label}</a>`;
+}
+
 function updateCartCtaBar() {
+  if (!document.getElementById('cartCtaBar')) return;  // cart removed
   const bar = document.getElementById('cartCtaBar');
   if (!bar) return;
   if (cart.length > 0) {
@@ -392,9 +412,7 @@ function applyCatalogFilters() {
             ${p.review_count > 0 ? `<div class="catalog-card-reviews">⭐ ${p.review_count.toLocaleString()} review${p.review_count!==1?'s':''}</div>` : ''}
           <div class="catalog-card-footer">
             <span class="catalog-card-price">$${Number(p.price).toFixed(2)}</span>
-            <button class="catalog-add-btn ${inC?'in-cart':''}" id="cat-atc-${p.id}" onclick="toggleCart(${p.id})">
-              ${inC?'✓ Added':'+ Cart'}
-            </button>
+            ${shopLink(p, 'catalog-add-btn')}
           </div>
         </div>
       </div>`;
@@ -444,7 +462,7 @@ async function renderFeatured() {
         <div class="mini-card-brand">${p.brand}</div>
         <div class="mini-card-footer">
           <span class="mini-card-price">$${Number(p.price).toFixed(2)}</span>
-          <button class="catalog-add-btn" onclick="toggleCart(${p.id});event.stopPropagation()" id="cat-atc-${p.id}">+ Cart</button>
+          ${shopLink(p, 'catalog-add-btn')}
         </div>
       </div>
     </div>`).join('');
