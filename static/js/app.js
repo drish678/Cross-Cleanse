@@ -43,6 +43,7 @@ function showSection(name) {
   window.scrollTo({ top: 0 });
   if (name === 'catalog') renderCatalog();
   if (name === 'ingredients') renderIngredients();
+  replayReveal(document.getElementById('section-' + name));
   if (name === 'home') { initHeroTypewriter(); requestAnimationFrame(updateScroll); }
   
 }
@@ -59,6 +60,7 @@ function showStep(n) {
   document.querySelectorAll('.quiz-step').forEach(s => s.classList.toggle('active', s.id === 'step-' + n));
   updateProgress(n);
   window.scrollTo({ top: 0 });
+  replayReveal(document.getElementById('step-' + n));
 }
 function quizBack() { if (currentStep > 1) showStep(currentStep - 1); else showSection('home'); }
 
@@ -603,10 +605,55 @@ function initMotion() {
 }
 
 // ── Init ──
+// ── Reveal on scroll (Apple-style): content rises and fades in as it enters, in a quick stagger ──
+const RV_SEL = [
+  '.section .h1', '.lede', '.results-sub', '.results-controls', '.coverage', '.confidence', '.results-foot',
+  '.quiz-top', '.quiz-step .quiz-q', '.quiz-step .quiz-hint', '.quiz-step .option', '.quiz-step .chip',
+  '.quiz-step .quiz-help', '.quiz-step .step-next',
+  '.product', '.conflict', '.all-clear', '.coverage-chip', '.panel-intro', '.view-note',
+  '.checker .h3', '.checker .chip-row', '.checker .search', '.checker .check', '.check-btn', '.paste-toggle',
+  '.check-summary', '.report', '.paste-box',
+  '.catalog-head > *', '.filter-group', '.card', '.catalog-toolbar', '.catalog-search',
+  '.ing-head > *', '.ing-block > .h2', '.ing-note', '.ing-card', '.ing-common li', '.ing-further li', '.ing-fine'
+].join(',');
+let rvObserver = null;
+function rvScan(root) {
+  if (!rvObserver) return;
+  (root || document).querySelectorAll(RV_SEL).forEach(el => {
+    if (el.classList.contains('rv')) return;
+    // stagger by position among siblings, so a grid of cards ripples in
+    let i = 0, s = el.previousElementSibling;
+    while (s && i < 8) { if (s.classList.contains('rv') || s.matches(RV_SEL)) i++; s = s.previousElementSibling; }
+    el.style.setProperty('--i', i);
+    el.classList.add('rv');
+    rvObserver.observe(el);
+  });
+}
+function replayReveal(root) {
+  if (!rvObserver || !root) return;
+  rvScan(root);
+  root.querySelectorAll('.rv').forEach(el => { el.classList.remove('in'); rvObserver.observe(el); });
+}
+function initReveal() {
+  if (REDUCED || !('IntersectionObserver' in window)) return;
+  document.documentElement.classList.add('rv-on');
+  rvObserver = new IntersectionObserver(entries => entries.forEach(e => {
+    if (e.isIntersecting) { e.target.classList.add('in'); rvObserver.unobserve(e.target); }
+  }), { rootMargin: '0px 0px -6% 0px' });
+  rvScan(document);
+  // results, product cards and checker reports are drawn later: pick them up as they appear
+  let queued = false;
+  new MutationObserver(() => {
+    if (queued) return; queued = true;
+    requestAnimationFrame(() => { queued = false; rvScan(document); });
+  }).observe(document.getElementById('main'), { childList: true, subtree: true });
+}
+
 document.addEventListener('DOMContentLoaded', () => {
   document.body.dataset.page = 'home';
   updateProgress(1);
   renderHome();
   initHeroTypewriter();
   initMotion();
+  initReveal();
 });
