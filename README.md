@@ -27,6 +27,7 @@ Add the products you already use (search 1,594 products, or paste any ingredient
 Pore-clogging ratings come mostly from older lab tests and depend on concentration, so the site presents them as "watch for breakouts", not a verdict.
 
 ## Data
+- **Texture photo** from Pexels (free license, no attribution required): cream streaks by Jana Kukebal.
 - **60 hand-curated products** from widely available brands (`data/products.json`)
 - **1,302 Sephora products with full ingredient lists** for the routine checker: the [Cosmetics datasets by kingabzpro](https://www.kaggle.com/datasets/kingabzpro/cosmetics-datasets) (1,472 products with ingredients and skin-type labels; 170 without a real ingredient list were dropped). Converted by `scripts/import_sephora.py` into `data/sephora_products.json`.
 - **232 products from Kaggle:** the [Skin Care dataset by taniadh](https://www.kaggle.com/datasets/taniadh/skin-care), scraped from Soko Glam, with product listings and customer reviews (`data/products_catalog.json`)
