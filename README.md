@@ -18,8 +18,17 @@ A skincare web app that turns a 6-question quiz into a personalized morning and 
 - **Anonymous usage tracking:** logs quiz starts, steps reached, completions, the confidence rating and clicks to retailers with a random per-visit ID (no names or quiz answers), to measure quiz completion
 - **Shop:** 292 products, filterable by skin type, product type, price, concern and preferences. Cross Cleanse doesn't sell anything: each product links to an Amazon search for that exact product, and clicks are tracked anonymously
 
+## Check my routine
+Add the products you already use (search 1,594 products, or paste any ingredient list, for example from an Amazon product page). `routine_check.py` flags:
+- **Clashes between products**, using the same 4 conflict rules as the quiz, plus doubling up on retinol or exfoliating acids
+- **Ingredients commonly reported to clog pores** (comedogenic ratings of 4–5), shown as a warning for oily, combination or breakout-prone skin
+- **Skin-type fit:** whether the seller labels the product for your skin type, plus fragrance, essential oils and drying alcohol for sensitive or dry skin
+
+Pore-clogging ratings come mostly from older lab tests and depend on concentration, so the site presents them as "watch for breakouts", not a verdict.
+
 ## Data
 - **60 hand-curated products** from widely available brands (`data/products.json`)
+- **1,302 Sephora products with full ingredient lists** for the routine checker: the [Cosmetics datasets by kingabzpro](https://www.kaggle.com/datasets/kingabzpro/cosmetics-datasets) (1,472 products with ingredients and skin-type labels; 170 without a real ingredient list were dropped). Converted by `scripts/import_sephora.py` into `data/sephora_products.json`.
 - **232 products from Kaggle:** the [Skin Care dataset by taniadh](https://www.kaggle.com/datasets/taniadh/skin-care), scraped from Soko Glam, with product listings and customer reviews (`data/products_catalog.json`)
 
 The Kaggle data has no skin-type, concern or ingredient fields, so `scripts/clean_data.py` derives them from each product's description using keyword rules. It also converts prices into budget tiers, maps product types to routine steps, and attaches review counts and sample reviews.
@@ -54,6 +63,8 @@ The SQL for each product metric (completion rate, drop-off by step, confidence, 
 ## Project structure
 ```
 app.py                  Flask app: scoring, routine builder, conflict detection, API routes
+routine_check.py        "Check my routine": clashes, pore-clogging and skin-type checks
+scripts/import_sephora.py  Converts the Sephora dataset into data/sephora_products.json
 scripts/clean_data.py   Cleans the Kaggle data into data/products_catalog.json
 data/                   Product catalogs (curated + Kaggle)
 templates/, static/     Front end (HTML, CSS, JavaScript)

@@ -114,6 +114,16 @@ def clean_active_tags(p):
 
 PRODUCTS = load_products()
 
+# Products that can be looked up in the routine checker: the recommendation
+# catalog (key-ingredient tags only) plus the Sephora dataset (full ingredient lists).
+import routine_check
+_seph_path = os.path.join(os.path.dirname(__file__), 'data', 'sephora_products.json')
+SEPHORA = json.load(open(_seph_path)) if os.path.exists(_seph_path) else []
+for _p in SEPHORA:
+    _p['shop_url'], _p['shop_label'] = shop_link(_p)
+LOOKUP = {p['id']: p for p in PRODUCTS + SEPHORA}
+_SEARCH_INDEX = [(p['id'], (p['brand'] + ' ' + p['name']).lower()) for p in PRODUCTS + SEPHORA]
+
 # Known ingredient conflicts
 CONFLICT_RULES = [
     {
@@ -500,6 +510,38 @@ def track_event():
     print('EVENT ' + line, flush=True)
     save_event(record, line)
     return jsonify({'ok': True})
+
+
+@app.route('/api/search', methods=['GET'])
+def search_products():
+    q = (request.args.get('q') or '').lower().split()
+    if not q or len(''.join(q)) < 2:
+        return jsonify([])
+    hits = [pid for pid, text in _SEARCH_INDEX if all(w in text for w in q)][:8]
+    return jsonify([{'id': p['id'], 'name': p['name'], 'brand': p['brand'], 'type': p['type']}
+                    for p in (LOOKUP[h] for h in hits)])
+
+
+@app.route('/api/check-routine', methods=['POST'])
+def check_routine():
+    data = request.get_json(silent=True) or {}
+    items = []
+    for pid in data.get('product_ids', [])[:20]:
+        p = LOOKUP.get(pid)
+        if not p:
+            continue
+        full = p.get('ingredients_full')
+        items.append({'name': p['name'], 'brand': p['brand'], 'skin_types': p.get('skin_types', []),
+                      'ingredients': full or p.get('ingredients', []), 'partial': not full})
+    for c in data.get('custom', [])[:10]:
+        ings = routine_check.split_inci(str(c.get('ingredients', ''))[:6000])
+        if ings:
+            items.append({'name': str(c.get('name') or 'Your product')[:80], 'brand': '', 'skin_types': [],
+                          'ingredients': ings, 'partial': False, 'custom': True})
+    labels = {k: v['label'] for k, v in CURRENT_ACTIVES.items()}
+    result = routine_check.check_routine(items, CONFLICT_RULES, data.get('existing_actives', []), labels,
+                                         data.get('skin_types', []), bool(data.get('breakout_prone')))
+    return jsonify(result)
 
 
 @app.route('/api/ingredients', methods=['GET'])

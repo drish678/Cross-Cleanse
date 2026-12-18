@@ -1,6 +1,7 @@
 // Cross Cleanse front end (M3, Dec 2026)
 
 // ── State ──
+const REDUCED = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const profile = { skin_type: null, skin_types: [], concerns: [], budget: null, sensitivities: ['none'], experience: null, existing_actives: [] };
 let allProducts = [];
 let activeFilters = { skin: [], type: [], price: [], concern: [], pref: [] };
@@ -40,8 +41,8 @@ function showSection(name) {
   document.querySelectorAll('[data-nav]').forEach(b => b.classList.toggle('current', b.dataset.nav === name));
   window.scrollTo({ top: 0 });
   if (name === 'catalog') renderCatalog();
-  if (name === 'home') initHeroTypewriter();
-  if (name === 'checker') loadProducts();
+  if (name === 'home') { initHeroTypewriter(); requestAnimationFrame(updateScroll); }
+  
 }
 
 // ── Quiz ──
@@ -267,8 +268,8 @@ function productIcon(type) {
   return `<svg viewBox="0 0 80 90" aria-hidden="true">${shapes[kind]}</svg>`;
 }
 
-// ── Conflict checker ──
-const checker = { actives: new Set(), picked: [] };
+// ── Check my routine ──
+const checker = { actives: new Set(), skin: new Set(), picked: [] };   // picked: {id,name,brand} or {custom:true,name,ingredients}
 
 function toggleChip(el) {
   const a = el.dataset.active;
@@ -276,44 +277,102 @@ function toggleChip(el) {
   el.classList.toggle('selected', checker.actives.has(a));
   el.setAttribute('aria-pressed', checker.actives.has(a));
 }
-
-function checkerSearch(q) {
-  const list = document.getElementById('checker-results');
-  q = q.trim().toLowerCase();
-  if (q.length < 2) { list.innerHTML = ''; return; }
-  const hits = allProducts.filter(p => (p.name + ' ' + p.brand).toLowerCase().includes(q) && !checker.picked.includes(p.id)).slice(0, 6);
-  list.innerHTML = hits.length
-    ? hits.map(p => `<li><button onclick="checkerAdd(${p.id})">${esc(p.name)} <span>${esc(p.brand)}</span></button></li>`).join('')
-    : '<li class="search-empty">No products match. Try a brand name, or pick an ingredient above instead.</li>';
+function toggleSkinChip(el) {
+  const s = el.dataset.skin;
+  if (checker.skin.has(s)) checker.skin.delete(s); else checker.skin.add(s);
+  el.classList.toggle('selected', checker.skin.has(s));
+  el.setAttribute('aria-pressed', checker.skin.has(s));
 }
 
-function checkerAdd(id) {
-  if (!checker.picked.includes(id)) checker.picked.push(id);
+let searchTimer, searchSeq = 0;
+function checkerSearch(q) {
+  clearTimeout(searchTimer);
+  const list = document.getElementById('checker-results');
+  q = q.trim();
+  if (q.length < 2) { list.innerHTML = ''; return; }
+  searchTimer = setTimeout(async () => {
+    const seq = ++searchSeq;
+    try {
+      const hits = await (await fetch('/api/search?q=' + encodeURIComponent(q))).json();
+      if (seq !== searchSeq) return;                       // a newer search already ran
+      const fresh = hits.filter(h => !checker.picked.some(p => p.id === h.id));
+      list.innerHTML = fresh.length
+        ? fresh.map(p => `<li><button onclick='checkerAdd(${JSON.stringify(p).replace(/'/g, "&#39;")})'>${esc(p.name)} <span>${esc(p.brand)}</span></button></li>`).join('')
+        : '<li class="search-empty">Not in our list yet. Use "Paste its ingredient list" below to add it.</li>';
+    } catch (e) { list.innerHTML = '<li class="search-empty">Search didn\'t load. Check your connection and try again.</li>'; }
+  }, 150);
+}
+
+function checkerAdd(p) {
+  if (!checker.picked.some(x => x.id === p.id)) checker.picked.push(p);
   document.getElementById('checker-search').value = '';
   document.getElementById('checker-results').innerHTML = '';
   renderPicked();
 }
-function checkerRemove(id) { checker.picked = checker.picked.filter(x => x !== id); renderPicked(); }
+function togglePaste() {
+  const box = document.getElementById('paste-box');
+  box.hidden = !box.hidden;
+  document.getElementById('paste-toggle').setAttribute('aria-expanded', !box.hidden);
+  if (!box.hidden) document.getElementById('paste-name').focus();
+}
+function addPasted() {
+  const name = document.getElementById('paste-name').value.trim() || 'My product';
+  const ingredients = document.getElementById('paste-ings').value.trim();
+  if (ingredients.split(',').length < 3) { showToast('Paste the full ingredient list, with ingredients separated by commas'); return; }
+  checker.picked.push({ custom: true, name, ingredients, key: Date.now() });
+  document.getElementById('paste-name').value = '';
+  document.getElementById('paste-ings').value = '';
+  togglePaste();
+  renderPicked();
+}
+function checkerRemove(i) { checker.picked.splice(i, 1); renderPicked(); }
 function renderPicked() {
-  document.getElementById('checker-picked').innerHTML = checker.picked.map(id => {
-    const p = allProducts.find(x => x.id === id);
-    return p ? `<li>${esc(p.name)} <button class="link" onclick="checkerRemove(${id})" aria-label="Remove ${esc(p.name)}">Remove</button></li>` : '';
-  }).join('');
+  document.getElementById('checker-picked').innerHTML = checker.picked.map((p, i) =>
+    `<li><span>${esc(p.name)}${p.brand ? ` <em>${esc(p.brand)}</em>` : ''}${p.custom ? ' <em>pasted ingredients</em>' : ''}</span>
+     <button class="link" onclick="checkerRemove(${i})" aria-label="Remove ${esc(p.name)}">Remove</button></li>`).join('');
 }
 
 async function runChecker() {
   const out = document.getElementById('checker-output');
   const total = checker.actives.size + checker.picked.length;
-  if (total < 2) { out.innerHTML = '<p class="empty">Add at least two things to compare: ingredients you use, products from the list, or both.</p>'; return; }
+  if (total < 1) { out.innerHTML = '<p class="empty">Add at least one product, or pick an ingredient you use.</p>'; return; }
   track('checker_run', total);
   try {
-    const res = await fetch('/api/conflicts', { method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ product_ids: checker.picked, existing_actives: [...checker.actives] }) });
-    const { conflicts } = await res.json();
-    out.innerHTML = conflicts.length
-      ? conflicts.map(conflictCard).join('')
-      : '<div class="all-clear"><h3>No clashes found</h3><p>None of these are in the combinations we check: retinol with acids, retinol with vitamin C, benzoyl peroxide with retinol or vitamin C, and pure vitamin C with niacinamide. If your skin stings or turns red, stop using the newest product.</p></div>';
+    const res = await fetch('/api/check-routine', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        product_ids: checker.picked.filter(p => !p.custom).map(p => p.id),
+        custom: checker.picked.filter(p => p.custom).map(p => ({ name: p.name, ingredients: p.ingredients })),
+        existing_actives: [...checker.actives],
+        skin_types: [...checker.skin],
+        breakout_prone: document.getElementById('breakout-prone').checked,
+      }) });
+    if (!res.ok) throw new Error(res.status);
+    renderCheck(await res.json());
+    out.scrollIntoView({ behavior: REDUCED ? 'auto' : 'smooth', block: 'start' });
   } catch (e) { out.innerHTML = '<p class="empty">The check didn\'t run. Check your connection and try again.</p>'; }
+}
+
+function renderCheck(r) {
+  const s = r.summary;
+  const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
+  const lines = [
+    [s.clashes, plural(s.clashes, 'clash between products', 'clashes between products'), 'No clashes between products'],
+    [s.breakout_flags, plural(s.breakout_flags, 'product may clog pores', 'products may clog pores'), 'Nothing we flag for clogged pores'],
+    [s.fit_issues, plural(s.fit_issues, 'note about your skin type', 'notes about your skin type'), 'No skin-type concerns'],
+  ];
+  const summary = `<ul class="check-summary">${lines.map(([n, bad, good]) =>
+    `<li class="${n ? 'bad' : 'good'}"><span aria-hidden="true">${n ? '!' : '✓'}</span>${n ? bad : good}</li>`).join('')}</ul>`;
+  const conflicts = r.conflicts.length ? `<h2 class="h3">Clashes</h2>` + r.conflicts.map(conflictCard).join('') : '';
+  const icon = { ok: '✓', warn: '!', info: 'i' };
+  const products = r.products.length ? `<h2 class="h3">Product by product</h2>` + r.products.map(p => `
+    <article class="report">
+      <h3>${esc(p.name)}${p.brand ? ` <span>${esc(p.brand)}</span>` : ''}</h3>
+      ${p.actives.length ? `<p class="report-actives">Strong ingredients: ${p.actives.map(esc).join(', ')}</p>` : ''}
+      <ul class="flags">${p.flags.map(f => `<li class="flag ${f.level}"><span class="flag-icon" aria-hidden="true">${icon[f.level]}</span>${esc(f.text)}</li>`).join('')
+        || '<li class="flag ok"><span class="flag-icon" aria-hidden="true">✓</span>Nothing to flag.</li>'}</ul>
+    </article>`).join('') : '';
+  document.getElementById('checker-output').innerHTML = summary + conflicts + products +
+    `<p class="check-note">Pore-clogging ratings come mostly from older lab tests and depend on how much is in the product, so treat a flag as "watch for breakouts", not a verdict. Skin-type labels come from the seller. This isn't medical advice; if your skin reacts, stop the newest product.</p>`;
 }
 
 // ── Products page ──
@@ -415,8 +474,12 @@ function initHeroTypewriter() {
   target.textContent = words[0];
   if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   let wi = 0, ci = words[0].length, deleting = true;
+  const title = target.closest('.hero-title');
   function tick() {
     const word = words[wi];
+    title.classList.add('typing');
+    clearTimeout(title._idle);
+    title._idle = setTimeout(() => title.classList.remove('typing'), 300);
     if (!deleting) {
       target.textContent = word.slice(0, ++ci);
       if (ci >= word.length) { deleting = true; typewriterTimer = setTimeout(tick, 2600); return; }
@@ -430,9 +493,61 @@ function initHeroTypewriter() {
   typewriterTimer = setTimeout(tick, 2600);
 }
 
+// ── Scroll-driven motion (Apple-style) ──
+// Each [data-scroll] element gets --p from 0 (just entering the screen) to 1 (just left it).
+// Everything is skipped for people who ask their device to reduce motion.
+let scrollQueued = false;
+function updateScroll() {
+  scrollQueued = false;
+  if (!document.getElementById('section-home').classList.contains('active')) return;
+  const vh = window.innerHeight;
+  document.querySelectorAll('[data-scroll]').forEach(el => {
+    const r = el.getBoundingClientRect();
+    if (r.bottom < -200 || r.top > vh + 200) return;
+    const p = Math.min(1, Math.max(0, (vh - r.top) / (vh + r.height)));
+    el.style.setProperty('--p', p.toFixed(4));
+  });
+  // hero: progress from 0 at the top of the page to 1 once scrolled past it
+  const hero = document.getElementById('hero');
+  if (hero) {
+    const hp = Math.min(1, Math.max(0, window.scrollY / Math.max(1, hero.offsetHeight)));
+    hero.style.setProperty('--hp', hp.toFixed(4));
+    hero.style.setProperty('--p', hp.toFixed(4));
+  }
+  // How it works: the step nearest the middle of the screen is active
+  const steps = [...document.querySelectorAll('.how-steps li')];
+  if (steps.length) {
+    let best = steps[0], bestD = Infinity;
+    steps.forEach(li => { const r = li.getBoundingClientRect(); const d = Math.abs(r.top + r.height / 2 - vh / 2); if (d < bestD) { bestD = d; best = li; } });
+    if (!best.classList.contains('active')) {
+      steps.forEach(li => li.classList.toggle('active', li === best));
+      document.querySelectorAll('.scene').forEach(s => s.classList.toggle('active', s.dataset.scene === best.dataset.step));
+    }
+  }
+}
+function queueScroll() { if (!scrollQueued) { scrollQueued = true; requestAnimationFrame(updateScroll); } }
+
+function initMotion() {
+  if (REDUCED) return;
+  window.addEventListener('scroll', queueScroll, { passive: true });
+  window.addEventListener('resize', queueScroll);
+  // droplets lean slightly toward the mouse
+  const hero = document.getElementById('hero');
+  if (hero && window.matchMedia('(pointer: fine)').matches) {
+    hero.addEventListener('mousemove', e => {
+      const r = hero.getBoundingClientRect();
+      hero.style.setProperty('--mx', ((e.clientX - r.left) / r.width - .5).toFixed(3));
+      hero.style.setProperty('--my', ((e.clientY - r.top) / r.height - .5).toFixed(3));
+    });
+    hero.addEventListener('mouseleave', () => { hero.style.setProperty('--mx', 0); hero.style.setProperty('--my', 0); });
+  }
+  updateScroll();
+}
+
 // ── Init ──
 document.addEventListener('DOMContentLoaded', () => {
   updateProgress(1);
   renderHome();
   initHeroTypewriter();
+  initMotion();
 });
