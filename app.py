@@ -118,6 +118,7 @@ def clean_active_tags(p):
 
 PRODUCTS = load_products()
 import ingredient_guide
+import external_products
 INGREDIENT_GUIDE = ingredient_guide.build(PRODUCTS)
 
 # Products that can be looked up in the routine checker: the recommendation
@@ -576,8 +577,12 @@ def search_products():
     if not q or len(''.join(q)) < 2:
         return jsonify([])
     hits = [pid for pid, text in _SEARCH_INDEX if all(w in text for w in q)][:8]
-    return jsonify([{'id': p['id'], 'name': p['name'], 'brand': p['brand'], 'type': p['type']}
-                    for p in (LOOKUP[h] for h in hits)])
+    results = [{'id': p['id'], 'name': p['name'], 'brand': p['brand'], 'type': p['type']}
+               for p in (LOOKUP[h] for h in hits)]
+    # Few matches in our catalog (often drugstore or Amazon brands): also ask Open Beauty Facts
+    if len(results) < 4 and request.args.get('ext') == '1':
+        results += external_products.search(' '.join(q), limit=8 - len(results))
+    return jsonify(results)
 
 
 @app.route('/api/check-routine', methods=['POST'])

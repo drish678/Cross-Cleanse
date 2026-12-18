@@ -92,3 +92,8 @@ Python, Flask, pandas, NumPy, PostgreSQL, SQL, JavaScript, HTML/CSS, deployed on
 ## Ingredients page
 
 `/api/ingredient-guide` counts how often common ingredients appear on the 1,733 full labels in the Sephora 2023 dataset (`ingredient_guide.py`). Active ingredients link to dermatologist-written or reviewed pages from the American Academy of Dermatology, DermNet and Cleveland Clinic. This is general information, not medical advice.
+
+
+## Products we don't carry (Open Beauty Facts)
+
+When "Check my routine" finds fewer than 4 matches in our catalog (common for drugstore and Amazon brands), the server also searches [Open Beauty Facts](https://world.openbeautyfacts.org), a free, open cosmetics database. Its data is available under the Open Database License, so results are labelled with the source. See `external_products.py`: answers are cached for 6 hours, requests time out after 4 seconds, and if the database is unreachable the search simply shows our own results. Anything still missing can be added by pasting its ingredient list.

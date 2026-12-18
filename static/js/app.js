@@ -2,7 +2,7 @@
 
 // ── State ──
 const REDUCED = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-const profile = { skin_type: null, skin_types: [], concerns: [], budget: null, sensitivities: ['none'], experience: null, existing_actives: [] };
+const profile = { skin_type: null, skin_types: [], concerns: [], budget: null, sensitivities: [], experience: null, existing_actives: [] };
 let allProducts = [];
 let activeFilters = { skin: [], type: [], price: [], concern: [], pref: [] };
 let currentStep = 1;
@@ -120,8 +120,8 @@ function nextStep(current) {
 }
 
 function restartQuiz() {
-  Object.assign(profile, { skin_type: null, skin_types: [], concerns: [], budget: null, sensitivities: ['none'], experience: null, existing_actives: [] });
-  document.querySelectorAll('.option').forEach(b => b.classList.toggle('selected', b.id === 'sensitivityNone'));
+  Object.assign(profile, { skin_type: null, skin_types: [], concerns: [], budget: null, sensitivities: [], experience: null, existing_actives: [] });
+  document.querySelectorAll('.option').forEach(b => b.classList.remove('selected'));
   showStep(1);
   showSection('quiz');
 }
@@ -289,7 +289,7 @@ function toggleSkinChip(el) {
   el.setAttribute('aria-pressed', checker.skin.has(s));
 }
 
-let searchTimer, searchSeq = 0;
+let searchTimer, searchSeq = 0, checkerHits = [];
 function checkerSearch(q) {
   clearTimeout(searchTimer);
   const list = document.getElementById('checker-results');
@@ -298,18 +298,24 @@ function checkerSearch(q) {
   searchTimer = setTimeout(async () => {
     const seq = ++searchSeq;
     try {
-      const hits = await (await fetch('/api/search?q=' + encodeURIComponent(q))).json();
+      const hits = await (await fetch('/api/search?ext=1&q=' + encodeURIComponent(q))).json();
       if (seq !== searchSeq) return;                       // a newer search already ran
-      const fresh = hits.filter(h => !checker.picked.some(p => p.id === h.id));
+      const fresh = hits.filter(h => !checker.picked.some(p => (h.id && p.id === h.id) || (h.ext && p.name === h.name)));
+      checkerHits = fresh;
       list.innerHTML = fresh.length
-        ? fresh.map(p => `<li><button onclick='checkerAdd(${JSON.stringify(p).replace(/'/g, "&#39;")})'>${esc(p.name)} <span>${esc(p.brand)}</span></button></li>`).join('')
-        : '<li class="search-empty">Not in our list yet. Use "Paste its ingredient list" below to add it.</li>';
+        ? fresh.map((p, i) => `<li><button onclick="checkerAdd(checkerHits[${i}])">${esc(p.name)} <span>${esc(p.brand)}</span>${p.ext ? '<span class="ext-tag">Open Beauty Facts</span>' : ''}</button></li>`).join('')
+          + (fresh.some(p => p.ext) ? '<li class="search-credit">Some results come from Open Beauty Facts, an open product database.</li>' : '')
+        : '<li class="search-empty">Not found. Use "Paste its ingredient list" below: copy it from the product page on Amazon or the box.</li>';
     } catch (e) { list.innerHTML = '<li class="search-empty">Search didn\'t load. Check your connection and try again.</li>'; }
   }, 150);
 }
 
 function checkerAdd(p) {
-  if (!checker.picked.some(x => x.id === p.id)) checker.picked.push(p);
+  if (!p) return;
+  if (p.ext) {     // from Open Beauty Facts: send its ingredient list like a pasted product
+    if (!checker.picked.some(x => x.custom && x.name === p.name))
+      checker.picked.push({ custom: true, ext: true, name: p.name, brand: p.brand, ingredients: p.ingredients, key: Date.now() });
+  } else if (!checker.picked.some(x => x.id === p.id)) checker.picked.push(p);
   document.getElementById('checker-search').value = '';
   document.getElementById('checker-results').innerHTML = '';
   renderPicked();
@@ -333,7 +339,7 @@ function addPasted() {
 function checkerRemove(i) { checker.picked.splice(i, 1); renderPicked(); }
 function renderPicked() {
   document.getElementById('checker-picked').innerHTML = checker.picked.map((p, i) =>
-    `<li><span>${esc(p.name)}${p.brand ? ` <em>${esc(p.brand)}</em>` : ''}${p.custom ? ' <em>pasted ingredients</em>' : ''}</span>
+    `<li><span>${esc(p.name)}${p.brand ? ` <em>${esc(p.brand)}</em>` : ''}${p.custom ? (p.ext ? ' <em>ingredients from Open Beauty Facts</em>' : ' <em>pasted ingredients</em>') : ''}</span>
      <button class="link" onclick="checkerRemove(${i})" aria-label="Remove ${esc(p.name)}">Remove</button></li>`).join('');
 }
 
