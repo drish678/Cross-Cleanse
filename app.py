@@ -494,17 +494,51 @@ ALLOWED_EVENTS = {'quiz_start', 'quiz_step', 'quiz_complete', 'confidence_rating
                   'variant', 'routine_view', 'checker_run'}
 
 
+# Spam protection for the public tracking endpoint:
+#  - reject large requests and cap the stored value at 64 characters
+#  - accept only a well-formed random visitor id
+#  - rate-limit each IP to 120 events per minute (a real visitor sends ~10 per quiz)
+import re as _re, time as _time, collections as _collections
+_SESSION_RE = _re.compile(r'^[0-9A-Za-z-]{6,36}$')
+_RATE = _collections.defaultdict(_collections.deque)
+_RATE_LIMIT, _RATE_WINDOW = 120, 60.0
+
+
+def _rate_limited(ip):
+    now = _time.monotonic()
+    q = _RATE[ip]
+    while q and now - q[0] > _RATE_WINDOW:
+        q.popleft()
+    if len(q) >= _RATE_LIMIT:
+        return True
+    q.append(now)
+    if len(_RATE) > 10000:          # keep memory bounded
+        _RATE.clear()
+    return False
+
+
 @app.route('/api/event', methods=['POST'])
 def track_event():
+    if (request.content_length or 0) > 2048:
+        return jsonify({'ok': False}), 413
+    ip = (request.headers.get('X-Forwarded-For', request.remote_addr or '') or '').split(',')[0].strip()
+    if _rate_limited(ip):
+        return jsonify({'ok': False}), 429
     data = request.get_json(silent=True, force=True) or {}
     event = data.get('event')
-    if event not in ALLOWED_EVENTS:
+    session = str(data.get('session', ''))
+    if event not in ALLOWED_EVENTS or not _SESSION_RE.match(session):
         return jsonify({'ok': False}), 400
+    value = data.get('value')
+    if isinstance(value, bool) or not isinstance(value, (int, str)):
+        value = None
+    elif isinstance(value, str):
+        value = value[:64]
     record = {
         'ts': datetime.datetime.utcnow().isoformat(timespec='seconds') + 'Z',
         'event': event,
-        'session': str(data.get('session', ''))[:36],
-        'value': data.get('value') if isinstance(data.get('value'), (int, str)) else None,
+        'session': session,
+        'value': value,
     }
     line = json.dumps(record)
     print('EVENT ' + line, flush=True)
