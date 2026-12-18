@@ -16,7 +16,7 @@ A skincare web app that turns a 6-question quiz into a personalized morning and 
 - **Conflict detection:** checks the recommended products against each other *and* against the actives the user already uses, with 4 rule sets that catch risky combinations, such as retinoids with AHA/BHA, retinoids or benzoyl peroxide with vitamin C, and niacinamide with pure vitamin C, with a tip for each
 - **"Why" for every product:** a one-sentence reason each product was chosen
 - **Anonymous usage tracking:** logs quiz starts, steps reached, completions, the confidence rating and clicks to retailers with a random per-visit ID (no names or quiz answers), to measure quiz completion
-- **Shop:** 292 products, filterable by skin type, product type, price, concern and preferences. Cross Cleanse doesn't sell anything: each product links out to a retailer (Soko Glam for the Kaggle products, a product search for the rest), and clicks are tracked anonymously
+- **Shop:** 292 products, filterable by skin type, product type, price, concern and preferences. Cross Cleanse doesn't sell anything: each product links to an Amazon search for that exact product, and clicks are tracked anonymously
 
 ## Data
 - **60 hand-curated products** from widely available brands (`data/products.json`)
@@ -44,7 +44,7 @@ python scripts/clean_data.py
 ```
 
 ## Usage tracking and metrics
-The site logs anonymous events (quiz start, steps reached, completion, confidence rating, clicks to retailers) with a random per-visit ID. No names or quiz answers are stored.
+The site logs anonymous events (quiz start, steps reached, completion, confidence rating, clicks to retailers, A/B variant, starter/full view switches, conflict-checker runs) with a random per-visit ID. No names or quiz answers are stored.
 
 - **With `DATABASE_URL` set** (a Postgres connection string, e.g. from a free Neon or Supabase database), events are saved to an `events` table, which is created automatically.
 - **Without it**, events go to `data/events.jsonl`, which Render wipes on restart.
@@ -68,8 +68,8 @@ sql/                    SQL queries for product metrics
 |---|---|
 | 1. [Market research](research/01-market-research.md): how many people struggle to choose skincare | Done |
 | 2. User research: [plan](research/02-user-research-plan.md) and [findings](research/03-user-research-findings.md) | Done (exploratory) |
-| 3. [Product requirements (PRD)](docs/PRD.md) and design decisions | v1 |
-| 4. Validation: modeling and testing | To do |
+| 3. [Product requirements (PRD)](docs/PRD.md) and design decisions | v1.1 |
+| 4. Validation: [usability test round 1](research/05-usability-test-findings.md) → M3 fixes; A/B test and modeling | In progress |
 | 5. Results and next steps | To do |
 
 ## Built with

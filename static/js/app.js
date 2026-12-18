@@ -1,15 +1,28 @@
-// ── Global State ──
+// Cross Cleanse front end (M3, Dec 2026)
+
+// ── State ──
 const profile = { skin_type: null, skin_types: [], concerns: [], budget: null, sensitivities: ['none'], experience: null, existing_actives: [] };
-let cart = [];
 let allProducts = [];
 let activeFilters = { skin: [], type: [], price: [], concern: [], pref: [] };
+let currentStep = 1;
+let lastRoutine = null;
 
-const STEP_LABELS = { 1:'Step 1 · Cleanse', 2:'Step 2 · Tone & Exfoliate', 3:'Step 3 · Treat (Serum)', 4:'Step 4 · Eye Care', 5:'Step 5 · Moisturise', 6:'Step 6 · Sun Protection' };
-const PRODUCT_ICONS = { Cleanser:'🧴', Toner:'💧', Serum:'⚗️', Moisturiser:'🌿', SPF:'☀️', 'Eye Care':'👁️', Oil:'✨', Mask:'🌸', Exfoliator:'🔬' };
-const CONFLICT_ICONS = { high:'🚨', medium:'⚠️', low:'ℹ️' };
-const STAR_LABELS = ['','Not confident at all','A little unsure','Getting there','Pretty confident','Very confident! 🎉'];
+// A/B test: half of visitors see the starter routine first, half the full routine.
+const ROUTINE_VARIANT = (() => {
+  try {
+    let v = localStorage.getItem('cc_variant');
+    if (v !== 'starter' && v !== 'full') { v = Math.random() < 0.5 ? 'starter' : 'full'; localStorage.setItem('cc_variant', v); }
+    return v;
+  } catch (e) { return Math.random() < 0.5 ? 'starter' : 'full'; }
+})();
+let routineView = ROUTINE_VARIANT;
 
-// ── Navigation ──
+const STEP_LABELS = { 1: 'Cleanse', 2: 'Tone', 3: 'Treat', 4: 'Eyes', 5: 'Moisturize', 6: 'Protect' };
+const TYPE_LABELS = { Cleanser: 'Cleansers', Toner: 'Toners', Serum: 'Serums', Moisturiser: 'Moisturizers', SPF: 'Sunscreens', 'Eye Care': 'Eye care', Mask: 'Masks', Exfoliator: 'Exfoliators', Oil: 'Oils' };
+const LIBRARY = ['hyaluronic acid', 'ceramides', 'niacinamide', 'centella asiatica', 'vitamin c', 'retinol', 'salicylic acid', 'glycolic acid'];
+
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
 // ── Anonymous usage tracking (no names or quiz answers; a random id per visit) ──
 const SESSION_ID = (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : String(Math.random()).slice(2);
 function track(event, value) {
@@ -20,32 +33,32 @@ function track(event, value) {
   } catch (e) { /* tracking must never break the site */ }
 }
 
+// ── Navigation ──
 function showSection(name) {
   if (name === 'quiz') track('quiz_start');
-  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
-  document.getElementById('section-' + name).classList.add('active');
-  window.scrollTo({ top: 0, behavior: 'smooth' });
+  document.querySelectorAll('.section').forEach(s => s.classList.toggle('active', s.id === 'section-' + name));
+  document.querySelectorAll('[data-nav]').forEach(b => b.classList.toggle('current', b.dataset.nav === name));
+  window.scrollTo({ top: 0 });
   if (name === 'catalog') renderCatalog();
-  if (name === 'home') { renderFeatured(); setTimeout(animateCounters, 200); setTimeout(initHeroTypewriter, 400); }
-  if (name === 'results') setTimeout(initTabIndicator, 100);
-  setTimeout(refreshScrollReveal, 80);
-  setTimeout(() => { initRipples(); initCardTilt(); initMagneticButtons(); initGlowRings(); }, 120);
+  if (name === 'home') initHeroTypewriter();
+  if (name === 'checker') loadProducts();
 }
 
-// ── Quiz Progress ──
+// ── Quiz ──
 function updateProgress(step) {
-  document.getElementById('progressFill').style.width = ((step - 1) / 6 * 100) + '%';
+  document.getElementById('progressFill').style.width = (step / 6 * 100) + '%';
   document.getElementById('progressLabel').textContent = step + ' of 6';
+  document.getElementById('progress').setAttribute('aria-valuenow', step);
 }
 function showStep(n) {
   if (n > 1) track('quiz_step', n);
-  document.querySelectorAll('.quiz-step').forEach(s => s.classList.remove('active'));
-  document.getElementById('step-' + n).classList.add('active');
+  currentStep = n;
+  document.querySelectorAll('.quiz-step').forEach(s => s.classList.toggle('active', s.id === 'step-' + n));
   updateProgress(n);
-  window.scrollTo({ top: 0, behavior: 'smooth' });
+  window.scrollTo({ top: 0 });
 }
+function quizBack() { if (currentStep > 1) showStep(currentStep - 1); else showSection('home'); }
 
-// ── Quiz Interactions ──
 function selectOption(el) {
   const field = el.dataset.field;
   document.querySelectorAll(`[data-field="${field}"]`).forEach(b => b.classList.remove('selected'));
@@ -59,618 +72,367 @@ function toggleSkinType(el) {
     el.classList.remove('selected');
     profile.skin_types = profile.skin_types.filter(v => v !== value);
   } else {
-    if (profile.skin_types.length >= 3) { showToast('Select up to 3 skin types'); return; }
+    if (profile.skin_types.length >= 3) { showToast('You can pick up to 3 skin types'); return; }
     el.classList.add('selected');
     profile.skin_types.push(value);
   }
-  // keep skin_type as primary (first selected) for backwards compat
   profile.skin_type = profile.skin_types[0] || null;
 }
 
+// Exclusive options ("Nothing to avoid", "None of these", "I'm not sure") can't be combined with others.
 function toggleOption(el) {
   const field = el.dataset.field;
   const value = el.dataset.value;
+  const exclusive = el.dataset.exclusive === 'true';
+  if (!Array.isArray(profile[field])) profile[field] = [];
   if (el.classList.contains('selected')) {
     el.classList.remove('selected');
     profile[field] = profile[field].filter(v => v !== value);
-  } else {
-    if (field === 'concerns' && profile[field].length >= 3) { showToast('Select up to 3 concerns'); return; }
-    el.classList.add('selected');
-    if (!Array.isArray(profile[field])) profile[field] = [];
-    profile[field].push(value);
+    return;
   }
-}
-
-function selectSensitivity(el) {
-  document.querySelectorAll('[data-field="sensitivities"]').forEach(b => b.classList.remove('selected'));
-  profile.sensitivities = [];
+  if (field === 'concerns' && profile[field].length >= 3) { showToast('You can pick up to 3'); return; }
+  document.querySelectorAll(`[data-field="${field}"]`).forEach(b => {
+    if (exclusive || b.dataset.exclusive === 'true') {
+      b.classList.remove('selected');
+      profile[field] = profile[field].filter(v => v !== b.dataset.value);
+    }
+  });
   el.classList.add('selected');
+  profile[field].push(value);
 }
 
 function nextStep(current) {
-  const validators = {
-    1: () => profile.skin_types.length > 0,
-    2: () => profile.concerns.length > 0,
-    3: () => profile.budget,
-    5: () => profile.experience,
+  const checks = {
+    1: [() => profile.skin_types.length > 0, 'Pick at least one skin type'],
+    2: [() => profile.concerns.length > 0, 'Pick at least one thing to improve'],
+    3: [() => profile.budget, 'Pick a price range'],
+    4: [() => profile.sensitivities.length > 0, 'Pick an option, or "Nothing to avoid"'],
+    5: [() => profile.experience, 'Pick how familiar you are'],
   };
-  if (validators[current] && !validators[current]()) {
-    const msgs = { 1:'Please select at least one skin type', 2:'Select at least one concern', 3:'Please select a budget', 5:'Please select your experience level' };
-    showToast(msgs[current]); return;
-  }
+  const [ok, msg] = checks[current] || [() => true];
+  if (!ok()) { showToast(msg); return; }
   showStep(current + 1);
 }
 
-// ── Submit Quiz ──
+function restartQuiz() {
+  Object.assign(profile, { skin_type: null, skin_types: [], concerns: [], budget: null, sensitivities: ['none'], experience: null, existing_actives: [] });
+  document.querySelectorAll('.option').forEach(b => b.classList.toggle('selected', b.id === 'sensitivityNone'));
+  showStep(1);
+  showSection('quiz');
+}
+
 async function submitQuiz() {
-  if (profile.existing_actives.length === 0) { showToast('Please select your current actives (or "None yet")'); return; }
+  if (profile.existing_actives.length === 0) { showToast('Pick one, or choose "I\'m not sure"'); return; }
   showLoading(true);
-  const msgs = ['Analyzing your skin profile…','Matching products to your concerns…','Running ingredient conflict checks…','Sequencing your AM + PM routine…'];
-  let i = 0;
-  const iv = setInterval(() => { document.getElementById('loading-text').textContent = msgs[++i % msgs.length]; }, 1100);
   try {
-    const res = await fetch('/api/routine', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(profile) });
+    const res = await fetch('/api/routine', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(profile) });
+    if (!res.ok) throw new Error(res.status);
     const data = await res.json();
-    clearInterval(iv); showLoading(false);
-    renderResults(data); showSection('results');
+    renderResults(data);
+    showSection('results');
     track('quiz_complete');
-  } catch(e) { clearInterval(iv); showLoading(false); showToast('Something went wrong — please try again'); }
+  } catch (e) {
+    showToast('Your routine didn\'t load. Check your connection and try again.');
+  } finally { showLoading(false); }
 }
 
 // ── Results ──
 function renderResults(data) {
-  const skinLabel = profile.skin_types.map(s => s.charAt(0).toUpperCase() + s.slice(1)).join(' + ');
-  const concerns = profile.concerns.slice(0,2).join(', ');
-  document.getElementById('results-sub').textContent = `${skinLabel} skin · ${concerns || 'general care'} · ${profile.budget} budget`;
-  renderConflicts(data.conflicts || []);
-  renderRoutineList('am-list', data.am || []);
-  renderRoutineList('pm-list', data.pm || []);
+  lastRoutine = data;
+  const skin = profile.skin_types.join(' and ');
+  const budget = { budget: 'under $20', mid: '$20 to $60', luxury: 'over $60' }[profile.budget];
+  document.getElementById('results-sub').textContent =
+    `For ${skin} skin, with products ${budget} where possible.`;
+  renderCoverage(data.coverage || []);
+  renderConflicts('conflicts-section', data.conflicts || []);
+  track('variant', ROUTINE_VARIANT);
+  setRoutineView(routineView, false);
   renderWeekly(data.weekly_mask);
-  updateCartCtaBar();
+  showTab('am');
+  document.querySelectorAll('.star').forEach(s => s.classList.remove('lit'));
 }
 
-function renderConflicts(conflicts) {
-  const el = document.getElementById('conflicts-section');
-  if (!conflicts.length) { el.classList.add('hidden'); return; }
+// Starter vs full routine. The default is the visitor's A/B variant.
+function setRoutineView(view, userChose = true) {
+  routineView = view;
+  document.querySelectorAll('.view-btn').forEach(b => {
+    b.classList.toggle('active', b.dataset.view === view);
+    b.setAttribute('aria-pressed', b.dataset.view === view);
+  });
+  if (userChose) track('routine_view', view);
+  if (!lastRoutine) return;
+  const pick = list => view === 'starter' ? list.filter(p => p.starter) : list;
+  renderRoutineList('am-list', pick(lastRoutine.am || []));
+  renderRoutineList('pm-list', pick(lastRoutine.pm || []));
+  document.getElementById('view-note').textContent = view === 'starter'
+    ? 'Just the essentials. Use these for two or three weeks, then switch to the full routine if you want more.'
+    : 'Everything we matched for you. You don\'t need all of it on day one.';
+}
+
+function renderCoverage(coverage) {
+  const el = document.getElementById('coverage');
+  if (!coverage.length) { el.innerHTML = ''; return; }
+  const missing = coverage.filter(c => !c.covered).map(c => c.concern);
+  el.innerHTML = '<span class="coverage-label">Covers</span>' + coverage.map(c =>
+    `<span class="coverage-chip ${c.covered ? 'ok' : 'miss'}">${c.covered ? '' : 'Not yet: '}${esc(c.concern)}</span>`).join('')
+    + (missing.length ? `<p class="coverage-miss">We couldn't find a good match for ${esc(missing.join(' or '))} in your price range. Try widening your budget, or browse the products page.</p>` : '');
+}
+
+function renderConflicts(id, conflicts) {
+  const el = document.getElementById(id);
+  if (!conflicts.length) { el.classList.add('hidden'); el.innerHTML = ''; return; }
   el.classList.remove('hidden');
-  el.innerHTML = conflicts.map(c => `
-    <div class="conflict-card ${c.severity}">
-      <div class="conflict-icon">${CONFLICT_ICONS[c.severity]||'⚠️'}</div>
-      <div class="conflict-body">
-        <h4>${c.severity==='high'?'Conflict Detected':c.severity==='medium'?'Potential Conflict':'Note'}</h4>
-        <p>${c.message}</p>
-        ${(c.products_a && c.products_b) ? `<p class="conflict-between"><strong>Between:</strong> ${c.products_a.join(', ')} <em>and</em> ${c.products_b.join(', ')}</p>` : ''}
-        <span class="conflict-tip">💡 ${c.tip}</span>
+  el.innerHTML = conflicts.map(conflictCard).join('');
+}
+
+function conflictCard(c) {
+  const title = c.severity === 'high' ? 'Don\'t use these together' : c.severity === 'medium' ? 'Better at different times' : 'Good to know';
+  return `
+    <article class="conflict ${esc(c.severity)}">
+      <h3>${title}</h3>
+      <div class="conflict-pair">
+        <div><span class="conflict-ing">${esc(c.name_a)}</span><span class="conflict-products">${(c.products_a || []).map(esc).join(', ')}</span></div>
+        <span class="conflict-plus" aria-hidden="true">+</span>
+        <div><span class="conflict-ing">${esc(c.name_b)}</span><span class="conflict-products">${(c.products_b || []).map(esc).join(', ')}</span></div>
       </div>
-    </div>`).join('');
+      <p>${esc(c.message)}</p>
+      <p class="conflict-tip"><strong>What to do:</strong> ${esc(c.tip)}</p>
+    </article>`;
+}
+
+function productCard(p, badge, stepLabel, extra = '') {
+  const notes = (p.ingredient_notes || []).map(n => `<li><strong>${esc(n.name)}</strong> ${esc(n.note)}</li>`).join('');
+  return `
+    <article class="product">
+      <div class="product-step"><span class="product-num">${badge}</span>${esc(stepLabel)}</div>
+      <div class="product-thumb">${productIcon(p.type)}</div>
+      <div class="product-body">
+        <h3 class="product-name">${esc(p.name)}</h3>
+        <p class="product-brand">${esc(p.brand)}, $${Number(p.price).toFixed(2)}</p>
+        <p class="product-why">${esc(p.why || '')}</p>
+        ${notes ? `<details class="product-notes"><summary>What's in it</summary><ul>${notes}</ul></details>` : ''}
+        ${extra}
+      </div>
+      <div class="product-action">${shopLink(p)}</div>
+    </article>`;
 }
 
 function renderRoutineList(listId, products) {
   const el = document.getElementById(listId);
-  if (!products.length) { el.innerHTML = '<div class="empty-state">No products for this slot.</div>'; return; }
-  el.innerHTML = products.map((p, i) => {
-    const price = `$${Number(p.price).toFixed(2)}`;
-    const inC = cart.some(c => c.id === p.id);
-    return `
-    <div class="product-card" id="pcard-${p.id}">
-      <div class="step-badge">${i+1}</div>
-      <div class="product-info">
-        <div class="product-step-label">${STEP_LABELS[p.step]||''}</div>
-        <div class="product-name">${p.name}</div>
-        <div class="product-brand">${p.brand}</div>
-        <div class="product-why">${p.why||p.description}</div>
-        <div class="product-tags">
-          ${(p.key_ingredients||[]).slice(0,3).map(k=>`<span class="tag tag-ingredient">${k}</span>`).join('')}
-          <span class="tag tag-price">${price}</span>
-          ${p.fragrance_free?'<span class="tag tag-ingredient">Fragrance-free</span>':''}
-        </div>
-      </div>
-      <div class="product-meta">
-        <div class="product-price">${price}</div>
-        ${shopLink(p, 'add-to-cart-btn')}
-      </div>
-    </div>`;
-  }).join('');
+  el.innerHTML = products.length
+    ? products.map((p, i) => productCard(p, i + 1, STEP_LABELS[p.step] || p.type)).join('')
+    : '<p class="empty">Nothing for this part of the day in the starter routine. Switch to the full routine to see more.</p>';
 }
 
 function renderWeekly(mask) {
   const el = document.getElementById('weekly-list');
-  if (!mask) { el.innerHTML = '<div class="empty-state">Add a weekly mask to your routine — browse the catalog for options.</div>'; return; }
-  const price = `$${Number(mask.price).toFixed(2)}`;
-  const inC = cart.some(c => c.id === mask.id);
-  el.innerHTML = `
-    <div class="product-card">
-      <div class="step-badge">1×</div>
-      <div class="product-info">
-        <div class="product-step-label">Weekly Treatment · Mask</div>
-        <div class="product-name">${mask.name}</div>
-        <div class="product-brand">${mask.brand}</div>
-        <div class="product-why">${mask.description}</div>
-        <div class="product-tags">
-          ${(mask.key_ingredients||[]).slice(0,3).map(k=>`<span class="tag tag-ingredient">${k}</span>`).join('')}
-          <span class="tag tag-warn">1–2× per week</span>
-        </div>
-      </div>
-      <div class="product-meta">
-        <div class="product-price">${price}</div>
-        ${shopLink(mask, 'add-to-cart-btn')}
-      </div>
-    </div>
-    <div class="routine-intro" style="margin-top:12px">💡 Apply your weekly mask on a night when you're not using exfoliants or retinoids. Follow with your usual PM moisturiser.</div>`;
+  el.innerHTML = mask
+    ? productCard({ ...mask, why: 'An optional extra. Use it on a night without retinol or exfoliating acids.' }, '1', 'Mask')
+    : '<p class="empty">We didn\'t find a mask that fits your answers. The products page has more options.</p>';
 }
 
-// ── Tabs ──
-function showTab(name, btn) {
-  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
-  document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
-  document.getElementById('tab-' + name).classList.add('active');
-  btn.classList.add('active');
+function showTab(name) {
+  document.querySelectorAll('.tab').forEach(t => {
+    const on = t.dataset.tab === name;
+    t.classList.toggle('active', on);
+    t.setAttribute('aria-selected', on);
+  });
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.toggle('active', p.id === 'tab-' + name));
 }
 
-// ── Stars ──
 function rateStar(n) {
   track('confidence_rating', n);
-  document.querySelectorAll('.star').forEach((s,i) => s.classList.toggle('lit', i < n));
-  document.getElementById('star-label').textContent = STAR_LABELS[n]||'';
+  document.querySelectorAll('.star').forEach((s, i) => s.classList.toggle('lit', i < n));
+  document.getElementById('star-label').textContent = 'Thanks. Your answer helps us improve the matches.';
 }
 
-// ── Cart ──
-function toggleCart(productId) {
-  const p = allProducts.find(x => x.id === productId);
-  if (!p) return;
-  const idx = cart.findIndex(x => x.id === productId);
-  if (idx >= 0) { cart.splice(idx, 1); } else { cart.push(p); }
-  syncCartUI();
-}
-function toggleCartMask(id) { toggleCart(id); }
-
-function syncCartUI() {
-  // Count badge
-  const count = cart.length;
-  const badge = document.getElementById('cartCount');
-  badge.textContent = count;
-  badge.classList.toggle('hidden', count === 0);
-
-  // Update all add-to-cart buttons
-  allProducts.forEach(p => {
-    const inC = cart.some(c => c.id === p.id);
-    document.querySelectorAll(`[id^="atc-"][id$="-${p.id}"], #atc-${p.id}`).forEach(btn => {
-      if (!btn) return;
-      btn.textContent = inC ? '✓ In Cart' : '+ Add to Cart';
-      btn.classList.toggle('in-cart', inC);
-    });
-    const catBtn = document.getElementById(`cat-atc-${p.id}`);
-    if (catBtn) { catBtn.textContent = inC ? '✓ Added' : '+ Cart'; catBtn.classList.toggle('in-cart', inC); }
-  });
-
-  updateCartCtaBar();
-  if (document.getElementById('cartSidebar').classList.contains('open')) renderCartSidebar();
-}
-
-// Cross Cleanse doesn't sell products: each product links out to a retailer.
-function shopLink(p, cls) {
+// Cross Cleanse doesn't sell products: each product links to an Amazon search for it.
+function shopLink(p) {
   if (!p.shop_url) return '';
-  const label = cls === 'catalog-add-btn' ? 'Shop ↗' : `${p.shop_label || 'Find where to buy'} ↗`;
-  return `<a class="${cls} shop-link" href="${p.shop_url}" target="_blank" rel="noopener noreferrer"
-            onclick="track('product_click', ${Number(p.id)});event.stopPropagation()">${label}</a>`;
+  return `<a class="shop-link" href="${esc(p.shop_url)}" target="_blank" rel="noopener noreferrer"
+            onclick="track('product_click', ${Number(p.id)})">${esc(p.shop_label || 'Shop')}<span class="visually-hidden"> (opens in a new tab)</span></a>`;
 }
 
-function updateCartCtaBar() {
-  if (!document.getElementById('cartCtaBar')) return;  // cart removed
-  const bar = document.getElementById('cartCtaBar');
-  if (!bar) return;
-  if (cart.length > 0) {
-    bar.style.display = 'flex';
-    document.getElementById('cartCtaText').textContent = `${cart.length} product${cart.length>1?'s':''} in cart — $${cartTotal().toFixed(2)}`;
-  } else { bar.style.display = 'none'; }
+// Drawn product shapes in brand colors (no real product photos)
+function productIcon(type) {
+  const kind = { Cleanser: 'pump', Toner: 'bottle', Serum: 'dropper', Oil: 'dropper', Moisturiser: 'jar', Mask: 'pot', 'Eye Care': 'tube', SPF: 'tube', Exfoliator: 'bottle' }[type] || 'bottle';
+  const shapes = {
+    pump: '<rect x="22" y="30" width="36" height="52" rx="7" fill="#23407A"/><rect x="34" y="18" width="12" height="13" fill="#152A54"/><path d="M34 18h22v5h-6" fill="none" stroke="#152A54" stroke-width="4"/><rect x="28" y="48" width="24" height="20" rx="2" fill="#F5F7FA"/>',
+    bottle: '<rect x="22" y="32" width="36" height="50" rx="9" fill="#C9DCF0"/><rect x="31" y="18" width="18" height="15" rx="3" fill="#4F7DB8"/><rect x="28" y="50" width="24" height="18" rx="2" fill="#FFFFFF"/>',
+    dropper: '<rect x="24" y="40" width="32" height="42" rx="7" fill="#E3EBF5" stroke="#C3D1E3"/><rect x="32" y="27" width="16" height="14" fill="#6F9BD1"/><ellipse cx="40" cy="22" rx="7" ry="6" fill="#4F7DB8"/><rect x="29" y="56" width="22" height="16" rx="2" fill="#C9DCF0"/>',
+    jar: '<rect x="16" y="50" width="48" height="32" rx="7" fill="#FFFFFF" stroke="#DCE4EE"/><rect x="18" y="38" width="44" height="13" rx="4" fill="#9DBEE3"/>',
+    pot: '<ellipse cx="40" cy="74" rx="26" ry="8" fill="#DCE4EE"/><path d="M14 50h52l-4 24H18z" fill="#4F7DB8"/><ellipse cx="40" cy="50" rx="26" ry="8" fill="#9DBEE3"/><path d="M50 30c6 6 6 14 0 20" stroke="#6F9BD1" stroke-width="3" fill="none"/><rect x="47" y="20" width="6" height="14" rx="3" fill="#C9DCF0"/>',
+    tube: '<path d="M26 16h28l-4 52H30z" fill="#6F9BD1"/><rect x="32" y="68" width="16" height="14" rx="2" fill="#1F3A6E"/><rect x="31" y="30" width="18" height="22" rx="1" fill="#F5F7FA"/>',
+  };
+  return `<svg viewBox="0 0 80 90" aria-hidden="true">${shapes[kind]}</svg>`;
 }
 
-function cartTotal() { return cart.reduce((s,p) => s + Number(p.price), 0); }
+// ── Conflict checker ──
+const checker = { actives: new Set(), picked: [] };
 
-function openCart() {
-  renderCartSidebar();
-  document.getElementById('cartOverlay').classList.remove('hidden');
-  document.getElementById('cartSidebar').classList.add('open');
-}
-function closeCart() {
-  document.getElementById('cartOverlay').classList.add('hidden');
-  document.getElementById('cartSidebar').classList.remove('open');
+function toggleChip(el) {
+  const a = el.dataset.active;
+  if (checker.actives.has(a)) checker.actives.delete(a); else checker.actives.add(a);
+  el.classList.toggle('selected', checker.actives.has(a));
+  el.setAttribute('aria-pressed', checker.actives.has(a));
 }
 
-function renderCartSidebar() {
-  const body = document.getElementById('cartSidebarBody');
-  const footer = document.getElementById('cartSidebarFooter');
-  if (cart.length === 0) {
-    body.innerHTML = `<div class="cart-empty"><div class="cart-empty-icon">🛒</div><p>Your cart is empty.<br/>Take the quiz or browse products to add items.</p></div>`;
-    footer.innerHTML = '';
-    return;
-  }
-  body.innerHTML = cart.map(p => `
-    <div class="cart-item">
-      <div class="cart-item-icon">${PRODUCT_ICONS[p.type]||'✨'}</div>
-      <div class="cart-item-body">
-        <div class="cart-item-name">${p.name}</div>
-        <div class="cart-item-brand">${p.brand}</div>
-        <div class="cart-item-footer">
-          <span class="cart-item-price">$${Number(p.price).toFixed(2)}</span>
-          <button class="cart-remove" onclick="toggleCart(${p.id})">Remove</button>
-        </div>
-      </div>
-    </div>`).join('');
-  const total = cartTotal();
-  footer.innerHTML = `
-    <div class="cart-total-row"><span class="cart-total-label">Subtotal (${cart.length} item${cart.length>1?'s':''})</span><span class="cart-total-val">$${total.toFixed(2)}</span></div>
-    <button class="cart-checkout-btn" onclick="goToCheckout()" ${cart.length===0?'disabled':''}>Proceed to Checkout →</button>
-    <p style="font-size:.75rem;color:#9ca3af;text-align:center;margin-top:10px">Free shipping on all orders</p>`;
+function checkerSearch(q) {
+  const list = document.getElementById('checker-results');
+  q = q.trim().toLowerCase();
+  if (q.length < 2) { list.innerHTML = ''; return; }
+  const hits = allProducts.filter(p => (p.name + ' ' + p.brand).toLowerCase().includes(q) && !checker.picked.includes(p.id)).slice(0, 6);
+  list.innerHTML = hits.length
+    ? hits.map(p => `<li><button onclick="checkerAdd(${p.id})">${esc(p.name)} <span>${esc(p.brand)}</span></button></li>`).join('')
+    : '<li class="search-empty">No products match. Try a brand name, or pick an ingredient above instead.</li>';
 }
 
-// ── Checkout ──
-function goToCheckout() {
-  closeCart();
-  renderOrderSummary();
-  showSection('checkout');
+function checkerAdd(id) {
+  if (!checker.picked.includes(id)) checker.picked.push(id);
+  document.getElementById('checker-search').value = '';
+  document.getElementById('checker-results').innerHTML = '';
+  renderPicked();
+}
+function checkerRemove(id) { checker.picked = checker.picked.filter(x => x !== id); renderPicked(); }
+function renderPicked() {
+  document.getElementById('checker-picked').innerHTML = checker.picked.map(id => {
+    const p = allProducts.find(x => x.id === id);
+    return p ? `<li>${esc(p.name)} <button class="link" onclick="checkerRemove(${id})" aria-label="Remove ${esc(p.name)}">Remove</button></li>` : '';
+  }).join('');
 }
 
-function closeCheckout() {
-  openCart();
+async function runChecker() {
+  const out = document.getElementById('checker-output');
+  const total = checker.actives.size + checker.picked.length;
+  if (total < 2) { out.innerHTML = '<p class="empty">Add at least two things to compare: ingredients you use, products from the list, or both.</p>'; return; }
+  track('checker_run', total);
+  try {
+    const res = await fetch('/api/conflicts', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ product_ids: checker.picked, existing_actives: [...checker.actives] }) });
+    const { conflicts } = await res.json();
+    out.innerHTML = conflicts.length
+      ? conflicts.map(conflictCard).join('')
+      : '<div class="all-clear"><h3>No clashes found</h3><p>None of these are in the combinations we check: retinol with acids, retinol with vitamin C, benzoyl peroxide with retinol or vitamin C, and pure vitamin C with niacinamide. If your skin stings or turns red, stop using the newest product.</p></div>';
+  } catch (e) { out.innerHTML = '<p class="empty">The check didn\'t run. Check your connection and try again.</p>'; }
 }
 
-function renderOrderSummary() {
-  const el = document.getElementById('orderSummary');
-  const total = cartTotal();
-  el.innerHTML = `
-    <div class="order-summary-title">Order Summary</div>
-    ${cart.map(p=>`
-      <div class="order-item">
-        <span class="order-item-name">${p.name}</span>
-        <span class="order-item-price">$${Number(p.price).toFixed(2)}</span>
-      </div>`).join('')}
-    <div class="order-total-row">
-      <span class="order-total-label">Total</span>
-      <span class="order-total-price">$${total.toFixed(2)}</span>
-    </div>
-    <p style="font-size:.75rem;color:#9ca3af;margin-top:12px">✓ Free shipping · ✓ Returns accepted</p>`;
-}
-
-function placeOrder() {
-  const email = document.getElementById('co-email').value.trim();
-  const first = document.getElementById('co-first').value.trim();
-  const last = document.getElementById('co-last').value.trim();
-  const street = document.getElementById('co-street').value.trim();
-  const card = document.getElementById('co-card').value.trim();
-  if (!email || !first || !street || !card) { showToast('Please fill in all required fields'); return; }
-  if (!email.includes('@')) { showToast('Please enter a valid email'); return; }
-
-  const orderId = 'XC-' + Math.random().toString(36).slice(2,8).toUpperCase();
-  const itemList = cart.map(p=>`• ${p.name} — $${Number(p.price).toFixed(2)}`).join('\n');
-  document.getElementById('confirmation-detail').innerHTML = `
-    <strong>Order #${orderId}</strong><br/>
-    ${first} ${last} · ${email}<br/><br/>
-    <strong>Items ordered:</strong><br/>
-    ${cart.map(p=>`• ${p.name} — $${Number(p.price).toFixed(2)}`).join('<br/>')}
-    <br/><br/>
-    <strong>Total: $${cartTotal().toFixed(2)}</strong><br/>
-    Estimated delivery: 5–7 business days`;
-
-  cart = [];
-  syncCartUI();
-  showSection('confirmation');
-}
-
-// Card formatting helpers
-function formatCard(el) {
-  el.value = el.value.replace(/\D/g,'').replace(/(.{4})/g,'$1 ').trim().slice(0,19);
-}
-function formatExpiry(el) {
-  let v = el.value.replace(/\D/g,'');
-  if (v.length >= 2) v = v.slice(0,2) + ' / ' + v.slice(2,4);
-  el.value = v;
-}
-
-// ── Catalog ──
+// ── Products page ──
 async function loadProducts() {
-  if (allProducts.length) return;
-  const res = await fetch('/api/products');
-  allProducts = await res.json();
+  if (allProducts.length) return allProducts;
+  try { allProducts = await (await fetch('/api/products')).json(); } catch (e) { allProducts = []; }
+  return allProducts;
 }
-
-async function renderCatalog() {
-  await loadProducts();
-  applyCatalogFilters();
-  renderFeatured();
-}
+async function renderCatalog() { await loadProducts(); applyCatalogFilters(); }
 
 function applyCatalogFilters() {
   const sort = document.getElementById('sortSelect')?.value || 'default';
   let products = [...allProducts];
+  const f = activeFilters;
+  if (f.skin.length) products = products.filter(p => f.skin.some(s => p.skin_types.includes(s) || p.skin_types.includes('all')));
+  if (f.type.length) products = products.filter(p => f.type.includes(p.type));
+  if (f.price.length) products = products.filter(p => f.price.includes(p.price_tier));
+  if (f.concern.length) products = products.filter(p => f.concern.some(c => p.concerns.includes(c)));
+  if (f.pref.includes('fragrance_free')) products = products.filter(p => p.fragrance_free);
+  if (f.pref.includes('alcohol_free')) products = products.filter(p => p.alcohol_free);
+  if (sort === 'price-asc') products.sort((a, b) => a.price - b.price);
+  else if (sort === 'price-desc') products.sort((a, b) => b.price - a.price);
+  else if (sort === 'name') products.sort((a, b) => a.name.localeCompare(b.name));
 
-  if (activeFilters.skin.length) products = products.filter(p => activeFilters.skin.some(s => p.skin_types.includes(s) || p.skin_types.includes('all')));
-  if (activeFilters.type.length) products = products.filter(p => activeFilters.type.includes(p.type));
-  if (activeFilters.price.length) products = products.filter(p => activeFilters.price.includes(p.price_tier));
-  if (activeFilters.concern.length) products = products.filter(p => activeFilters.concern.some(c => p.concerns.includes(c)));
-  if (activeFilters.pref.includes('fragrance_free')) products = products.filter(p => p.fragrance_free);
-  if (activeFilters.pref.includes('alcohol_free')) products = products.filter(p => p.alcohol_free);
-
-  if (sort === 'price-asc') products.sort((a,b) => a.price - b.price);
-  else if (sort === 'price-desc') products.sort((a,b) => b.price - a.price);
-  else if (sort === 'name') products.sort((a,b) => a.name.localeCompare(b.name));
-
-  const grid = document.getElementById('catalog-grid');
-  const count = document.getElementById('resultsCount');
-  if (!grid) return;
-  count.textContent = `${products.length} product${products.length!==1?'s':''}`;
-  grid.innerHTML = products.length === 0 ? '<div class="empty-state" style="grid-column:1/-1">No products match your filters. <button class="btn-link" onclick="clearFilters()">Clear filters</button></div>'
-    : products.map(p => {
-      const inC = cart.some(c => c.id === p.id);
-      return `
-      <div class="catalog-card">
-        <div class="catalog-card-img">${PRODUCT_ICONS[p.type]||'✨'}</div>
-        <div class="catalog-card-body">
-          <div class="catalog-card-type">${p.type}</div>
-          <div class="catalog-card-name">${p.name}</div>
-          <div class="catalog-card-brand">${p.brand}</div>
-            ${p.review_count > 0 ? `<div class="catalog-card-reviews">⭐ ${p.review_count.toLocaleString()} review${p.review_count!==1?'s':''}</div>` : ''}
-          <div class="catalog-card-footer">
-            <span class="catalog-card-price">$${Number(p.price).toFixed(2)}</span>
-            ${shopLink(p, 'catalog-add-btn')}
-          </div>
-        </div>
-      </div>`;
-    }).join('');
-
-  // Stagger cards in after render
-  setTimeout(() => {
-    document.querySelectorAll('.catalog-card').forEach((card, i) => {
-      card.style.opacity = '0';
-      card.style.transform = 'translateY(10px)';
-      setTimeout(() => {
-        card.style.transition = 'opacity .3s ease, transform .3s ease';
-        card.style.opacity = '1';
-        card.style.transform = '';
-      }, i * 20);
-    });
-  }, 20);
+  document.getElementById('resultsCount').textContent = `${products.length} product${products.length !== 1 ? 's' : ''}`;
+  document.getElementById('catalog-grid').innerHTML = products.length === 0
+    ? '<p class="empty">No products match all of these filters. <button class="link" onclick="clearFilters()">Clear filters</button></p>'
+    : products.map(p => `
+      <article class="card">
+        <div class="card-thumb">${productIcon(p.type)}</div>
+        <p class="card-type">${esc(TYPE_LABELS[p.type] || p.type).replace(/s$/, '')}</p>
+        <h3 class="card-name">${esc(p.name)}</h3>
+        <p class="card-brand">${esc(p.brand)}</p>
+        ${p.review_count > 0 ? `<p class="card-reviews">${Number(p.review_count).toLocaleString()} reviews at Soko Glam</p>` : ''}
+        <div class="card-foot"><span class="card-price">$${Number(p.price).toFixed(2)}</span>${shopLink(p)}</div>
+      </article>`).join('');
 }
 
 function toggleFilter(el) {
-  const type = el.dataset.filter;
-  const val = el.dataset.value;
-  el.classList.toggle('active');
-  if (el.classList.contains('active')) { activeFilters[type].push(val); }
-  else { activeFilters[type] = activeFilters[type].filter(v => v !== val); }
+  const { filter, value } = el.dataset;
+  const list = activeFilters[filter];
+  const i = list.indexOf(value);
+  if (i >= 0) list.splice(i, 1); else list.push(value);
+  el.classList.toggle('selected', i < 0);
+  el.setAttribute('aria-pressed', i < 0);
   applyCatalogFilters();
 }
-
 function clearFilters() {
-  activeFilters = { skin:[], type:[], price:[], concern:[], pref:[] };
-  document.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
+  activeFilters = { skin: [], type: [], price: [], concern: [], pref: [] };
+  document.querySelectorAll('.filters .chip').forEach(c => { c.classList.remove('selected'); c.setAttribute('aria-pressed', false); });
   applyCatalogFilters();
 }
+function browseType(type) {
+  clearFilters();
+  activeFilters.type = [type];
+  document.querySelectorAll(`.filters [data-filter="type"][data-value="${type}"]`).forEach(c => c.classList.add('selected'));
+  showSection('catalog');
+}
 
-// ── Featured (home page) ──
-async function renderFeatured() {
+// ── Home page content from the data ──
+async function renderHome() {
   await loadProducts();
-  const picks = allProducts.filter((_, i) => [0,10,13,20,30,16,35,45].includes(i)).slice(0,8);
-  const grid = document.getElementById('featured-grid');
-  if (!grid) return;
-  grid.innerHTML = picks.map(p => `
-    <div class="mini-card">
-      <div class="mini-card-img">${PRODUCT_ICONS[p.type]||'✨'}</div>
-      <div class="mini-card-body">
-        <div class="mini-card-type">${p.type}</div>
-        <div class="mini-card-name">${p.name}</div>
-        <div class="mini-card-brand">${p.brand}</div>
-        <div class="mini-card-footer">
-          <span class="mini-card-price">$${Number(p.price).toFixed(2)}</span>
-          ${shopLink(p, 'catalog-add-btn')}
-        </div>
-      </div>
-    </div>`).join('');
+  const counts = {};
+  allProducts.forEach(p => { counts[p.type] = (counts[p.type] || 0) + 1; });
+  document.getElementById('category-row').innerHTML = ['Cleanser', 'Toner', 'Serum', 'Moisturiser', 'SPF', 'Mask']
+    .map(t => `<button class="category" onclick="browseType('${t}')">
+        <span class="category-arch">${productIcon(t)}</span>
+        <span class="category-name">${TYPE_LABELS[t]}</span>
+        <span class="category-count">${counts[t] || 0} products</span>
+      </button>`).join('');
+  try {
+    const info = await (await fetch('/api/ingredients')).json();
+    document.getElementById('library-list').innerHTML = LIBRARY.filter(k => info[k])
+      .map(k => `<div><dt>${esc(k.replace(/\b\w/g, c => c.toUpperCase()))}</dt><dd>${esc(info[k].charAt(0).toUpperCase() + info[k].slice(1))}.</dd></div>`).join('');
+  } catch (e) { /* section stays empty */ }
 }
 
-// ── Account Modal ──
-function openAccountModal() { document.getElementById('accountOverlay').classList.remove('hidden'); }
-function closeAccountModal() { document.getElementById('accountOverlay').classList.add('hidden'); }
-
-function createAccount() {
-  const email = document.getElementById('account-email').value.trim();
-  const first = document.getElementById('account-first').value.trim();
-  if (!email || !first) { showToast('Please enter your name and email'); return; }
-  if (!email.includes('@')) { showToast('Please enter a valid email'); return; }
-  showToast(`Welcome, ${first}! Account created ✓`);
-  document.getElementById('intakeOptional').classList.remove('hidden');
-}
-
-function saveIntake() {
-  showToast('Profile saved — AI recommendations will improve over time ✓');
-  closeAccountModal();
-}
-
-// ── Toast ──
+// ── Feedback ──
+let toastTimer;
 function showToast(msg) {
-  const t = document.createElement('div');
+  const t = document.getElementById('toast');
   t.textContent = msg;
-  Object.assign(t.style, {
-    position:'fixed', bottom:'28px', left:'50%', transform:'translateX(-50%)',
-    background:'#134e4a', color:'white', padding:'12px 24px',
-    borderRadius:'100px', fontSize:'0.88rem', fontWeight:'600',
-    zIndex:'9999', boxShadow:'0 4px 16px rgba(0,0,0,.22)', transition:'opacity .3s',
-    whiteSpace:'nowrap'
-  });
-  document.body.appendChild(t);
-  setTimeout(() => { t.style.opacity='0'; setTimeout(() => t.remove(), 300); }, 2400);
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 2800);
 }
+function showLoading(show) { document.getElementById('loading').classList.toggle('hidden', !show); }
 
-// ── Loading ──
-function showLoading(show) { document.getElementById('loading-overlay').classList.toggle('hidden', !show); }
-
-// ── Scroll Animations ──
-function initScrollReveal() {
-  const observer = new IntersectionObserver((entries) => {
-    entries.forEach(entry => {
-      if (entry.isIntersecting) {
-        entry.target.classList.add('revealed');
-        observer.unobserve(entry.target);
-      }
-    });
-  }, { threshold: 0.08, rootMargin: '0px 0px -40px 0px' });
-
-  document.querySelectorAll('.reveal, .reveal-left, .reveal-scale, .stagger').forEach(el => {
-    observer.observe(el);
-  });
-}
-
-function refreshScrollReveal() {
-  document.querySelectorAll('.reveal:not(.revealed), .reveal-left:not(.revealed), .reveal-scale:not(.revealed), .stagger:not(.revealed)').forEach(el => {
-    const rect = el.getBoundingClientRect();
-    if (rect.top < window.innerHeight - 40) el.classList.add('revealed');
-  });
-  const observer = new IntersectionObserver((entries) => {
-    entries.forEach(entry => { if (entry.isIntersecting) { entry.target.classList.add('revealed'); observer.unobserve(entry.target); } });
-  }, { threshold: 0.08, rootMargin: '0px 0px -40px 0px' });
-  document.querySelectorAll('.reveal:not(.revealed), .reveal-left:not(.revealed), .reveal-scale:not(.revealed), .stagger:not(.revealed)').forEach(el => observer.observe(el));
-}
-
-// ── Ripple Effect ──
-function addRipple(e) {
-  const btn = e.currentTarget;
-  const circle = document.createElement('span');
-  const d = Math.max(btn.clientWidth, btn.clientHeight);
-  const rect = btn.getBoundingClientRect();
-  circle.style.cssText = `width:${d}px;height:${d}px;left:${e.clientX-rect.left-d/2}px;top:${e.clientY-rect.top-d/2}px`;
-  circle.classList.add('ripple-effect');
-  btn.querySelector('.ripple-effect')?.remove();
-  btn.appendChild(circle);
-}
-function initRipples() {
-  document.querySelectorAll('.btn-primary').forEach(btn => btn.addEventListener('click', addRipple));
-}
-
-// ── Nav Scroll ──
-window.addEventListener('scroll', () => {
-  document.getElementById('mainNav').classList.toggle('scrolled', window.scrollY > 20);
-});
-
-// ── Counter Animation ──
-function animateCounters() {
-  document.querySelectorAll('.trust-num').forEach(el => {
-    const text = el.textContent;
-    const num = parseFloat(text.replace(/[^0-9.]/g, ''));
-    if (isNaN(num)) return;
-    const suffix = text.replace(/[0-9.]/g, '');
-    const duration = 900;
-    const start = performance.now();
-    const update = (now) => {
-      const t = Math.min((now - start) / duration, 1);
-      const ease = 1 - Math.pow(1 - t, 3);
-      el.textContent = (num < 10 ? Math.round(num * ease) : Math.round(num * ease)) + suffix;
-      if (t < 1) requestAnimationFrame(update);
-    };
-    requestAnimationFrame(update);
-  });
-}
-
-// ── Card Tilt (mouse-move 3D effect) ──
-function initCardTilt() {
-  document.querySelectorAll('.ai-card, .how-step, .ai-proof-item').forEach(card => {
-    card.addEventListener('mousemove', e => {
-      const rect = card.getBoundingClientRect();
-      const cx = rect.left + rect.width / 2;
-      const cy = rect.top + rect.height / 2;
-      const dx = (e.clientX - cx) / (rect.width / 2);
-      const dy = (e.clientY - cy) / (rect.height / 2);
-      card.style.transform = `translateY(-5px) rotateX(${-dy * 5}deg) rotateY(${dx * 5}deg)`;
-      card.style.transition = 'transform .05s';
-    });
-    card.addEventListener('mouseleave', () => {
-      card.style.transform = '';
-      card.style.transition = 'transform .4s var(--ease-out)';
-    });
-  });
-}
-
-// ── Magnetic Buttons ──
-function initMagneticButtons() {
-  document.querySelectorAll('.btn-primary.btn-large, .btn-glass').forEach(btn => {
-    btn.addEventListener('mousemove', e => {
-      const rect = btn.getBoundingClientRect();
-      const dx = (e.clientX - (rect.left + rect.width / 2)) * 0.25;
-      const dy = (e.clientY - (rect.top + rect.height / 2)) * 0.25;
-      btn.style.transform = `translate(${dx}px, ${dy}px) translateY(-2px)`;
-      btn.style.transition = 'transform .1s';
-    });
-    btn.addEventListener('mouseleave', () => {
-      btn.style.transform = '';
-      btn.style.transition = 'transform .4s var(--ease-out)';
-    });
-  });
-}
-
-// ── Smooth Tab Indicator ──
-function initTabIndicator() {
-  const tabWrap = document.querySelector('.routine-tabs');
-  if (!tabWrap) return;
-  const indicator = document.createElement('div');
-  Object.assign(indicator.style, {
-    position:'absolute', bottom:'4px', left:'4px', height:'calc(100% - 8px)',
-    background:'white', borderRadius:'10px', boxShadow:'0 1px 4px rgba(0,0,0,.08)',
-    transition:'left .25s var(--ease-out), width .25s var(--ease-out)',
-    pointerEvents:'none', zIndex:'0'
-  });
-  tabWrap.style.position = 'relative';
-  tabWrap.prepend(indicator);
-
-  function updateIndicator() {
-    const active = tabWrap.querySelector('.tab-btn.active');
-    if (!active) return;
-    indicator.style.left = active.offsetLeft + 'px';
-    indicator.style.width = active.offsetWidth + 'px';
-  }
-  tabWrap.querySelectorAll('.tab-btn').forEach(btn => {
-    btn.style.position = 'relative'; btn.style.zIndex = '1';
-    btn.addEventListener('click', () => setTimeout(updateIndicator, 10));
-  });
-  setTimeout(updateIndicator, 100);
-}
-
-// ── Hero Text Typewriter ──
+// ── Hero typewriter ──
+// Bug fix (Dec 2026): it used to start on page load AND every time Home was
+// shown, so several loops typed into the headline at once and garbled it.
+// Now a single loop runs, and the line keeps its height while the word changes.
+let typewriterTimer = null;
 function initHeroTypewriter() {
-  const words = ['your skin.', 'your concerns.', 'your budget.', 'your routine.'];
   const target = document.querySelector('.hero-title em');
   if (!target) return;
-  let wi = 0, ci = 0, deleting = false;
+  const words = ['your skin.', 'your concerns.', 'your budget.', 'your routine.'];
+  clearTimeout(typewriterTimer);
+  target.textContent = words[0];
+  if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  let wi = 0, ci = words[0].length, deleting = true;
   function tick() {
     const word = words[wi];
     if (!deleting) {
       target.textContent = word.slice(0, ++ci);
-      if (ci === word.length) { deleting = true; return setTimeout(tick, 2800); }
+      if (ci >= word.length) { deleting = true; typewriterTimer = setTimeout(tick, 2600); return; }
     } else {
-      target.textContent = word.slice(0, --ci);
-      if (ci === 0) { deleting = false; wi = (wi + 1) % words.length; return setTimeout(tick, 500); }
+      ci -= 1;
+      target.textContent = ci > 0 ? word.slice(0, ci) : '\u00a0';
+      if (ci <= 0) { deleting = false; wi = (wi + 1) % words.length; typewriterTimer = setTimeout(tick, 400); return; }
     }
-    setTimeout(tick, deleting ? 70 : 110);
+    typewriterTimer = setTimeout(tick, deleting ? 55 : 95);
   }
-  target.textContent = '';
-  setTimeout(tick, 1200);
-}
-
-
-// ── Glow rings on cards ──
-function initGlowRings() {
-  document.querySelectorAll('.mini-card, .catalog-card, .product-card').forEach(c => c.classList.add('glow-ring'));
+  typewriterTimer = setTimeout(tick, 2600);
 }
 
 // ── Init ──
-updateProgress(1);
-renderFeatured();
-loadProducts();
 document.addEventListener('DOMContentLoaded', () => {
-  initScrollReveal();
-  initRipples();
-  animateCounters();
-  initCardTilt();
-  initMagneticButtons();
-  initTabIndicator();
+  updateProgress(1);
+  renderHome();
   initHeroTypewriter();
-  initGlowRings();
 });

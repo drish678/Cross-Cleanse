@@ -68,3 +68,21 @@ SELECT
 FROM events
 GROUP BY week
 ORDER BY week;
+
+
+-- ── A/B test: starter vs. full routine ─────────────────────────
+-- Click-through by variant: of sessions that finished the quiz,
+-- what share clicked at least one product?
+WITH variant AS (
+  SELECT session, MIN(value) AS variant FROM events WHERE event = 'variant' GROUP BY session
+),
+done AS (SELECT DISTINCT session FROM events WHERE event = 'quiz_complete'),
+clicked AS (SELECT DISTINCT session FROM events WHERE event = 'product_click')
+SELECT v.variant,
+       COUNT(*)                                   AS completed_quizzes,
+       COUNT(c.session)                           AS sessions_with_click,
+       ROUND(100.0 * COUNT(c.session) / COUNT(*), 1) AS click_through_pct
+FROM variant v
+JOIN done d ON d.session = v.session
+LEFT JOIN clicked c ON c.session = v.session
+GROUP BY v.variant;

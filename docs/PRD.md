@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Version** | v1 (updated with user research findings) |
+| **Version** | v1.1 (updated after usability test round 1; M3 built) |
 | **Owner** | Drishya Sanghavi |
 | **Last updated** | December 2026 |
 | **Status** | Based on market research and exploratory user research ([findings](../research/03-user-research-findings.md): 6 written interviews, 18 survey responses) |
@@ -130,11 +130,18 @@ Baselines don't exist yet; R2 (tracking) must ship first. Targets will be set on
 |---|---|
 | M1 | R2 tracking + R1 conflict check with current actives |
 | M2 | User research → PRD v1 ✅ |
-| M3 | R3 specific explanations + R4 "How we picked these" + R5 skin type from easy questions |
+| M3 | Fixes from usability round 1 (see `research/05-usability-test-findings.md`): R3 plain-language explanations ✅, R6 standalone conflict checker ✅, R9 starter routine ✅ (A/B tested), R10 unsupported ingredient tags removed ✅, Amazon links ✅, redesign ✅. Still to do: R4, R5. |
+| M3.5 | Usability round 2 (3–5 new people, same script) on the new version; compare with round 1 |
 | M4 | Launch to real users; collect 2–4 weeks of baseline metrics |
 | M5 | R6–R10; usability tests with 5 people; measure against baseline (case study Step 4) |
 
 ## Changelog
+- **v1.1 (Dec 2026):** Usability round 1 (3 people): retinol conflict task completed easily by 0 of 3, confidence 3.3/5, Shop links distrusted by 2 of 3, 6-step routine too long. Shipped M3 in response: plain-language "why" text covering every concern plus an ingredient glossary, concern-coverage note, clearer conflict cards, standalone conflict checker, starter vs. full routine A/B test, products that duplicate or clash with current actives scored down, Amazon search links, unsupported active-ingredient tags removed, two quiz bugs and the typewriter bug fixed, full visual redesign.
+
+### A/B test plan (starter vs. full routine)
+- **Assignment:** each browser is randomly assigned `starter` or `full` (50/50), stored in localStorage and logged as a `variant` event.
+- **Primary metric:** product click-through (sessions with a `product_click` ÷ sessions with `quiz_complete`). **Secondary:** confidence rating, switches between views (`routine_view`).
+- **Sample size:** detecting a lift from 20% to 30% click-through at 5% significance and 80% power needs about 290 completed quizzes per group. Below about 100 per group, results are reported as directional only.
 - **v1 (Dec 2026):** Updated from user research: research-based personas (casual beginner, skincare enthusiast); explanations moved to P0; new requirements for a standalone conflict checker, similar-skin reviews and mini sizes; requirements renumbered.
 - **v0.2 (Dec 2026):** Removed the demo cart, checkout and account sign-up (they collected details but did nothing); products now link out to retailers, with click tracking. Added a not-medical-advice note.
 - **v0.1 (Dec 2026):** M1 shipped in code: R1 (conflict check against current actives) and R2 (anonymous event tracking).

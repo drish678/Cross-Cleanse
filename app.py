@@ -66,19 +66,50 @@ def load_products():
     catalog = json.load(open(catalog_path)) if os.path.exists(catalog_path) else []
     products = curated + catalog
     for p in products:
+        clean_active_tags(p)
         p['shop_url'], p['shop_label'] = shop_link(p)
     return products
 
 
 def shop_link(p):
     """Where to send people to buy a product. Cross Cleanse doesn't sell anything.
-    Kaggle products came from Soko Glam, so they link to Soko Glam's search;
-    curated products link to a web search for the exact product."""
+    Usability testing (round 1) showed search pages on Google or Soko Glam felt
+    untrustworthy and 2 of 3 testers asked for Amazon, so every product links to
+    an Amazon search for its exact brand and name. No affiliate tag is used."""
     name, brand = p.get('name', ''), p.get('brand', '')
     query = name if name.lower().startswith(brand.lower()) else f"{brand} {name}".strip()
-    if p.get('source') == 'catalog':
-        return 'https://sokoglam.com/search?q=' + quote_plus(p.get('name', '')), 'Find at Soko Glam'
-    return 'https://www.google.com/search?q=' + quote_plus(query), 'Find where to buy'
+    return 'https://www.amazon.com/s?k=' + quote_plus(query), 'Search on Amazon'
+
+
+# Active ingredients that the conflict rules depend on. The Kaggle catalog's
+# tags were not generated from real ingredient lists (see scripts/clean_data.py),
+# so an active tag is kept only if the product description mentions it.
+ACTIVE_EVIDENCE = {
+    'retinol': ['retinol', 'retinal', 'retinoid', 'vitamin a'],
+    'retinal': ['retinal', 'retinaldehyde'],
+    'retinoic acid': ['retinoic'],
+    'salicylic acid': ['salicylic', 'bha', 'beta hydroxy'],
+    'glycolic acid': ['glycolic'],
+    'lactic acid': ['lactic'],
+    'mandelic acid': ['mandelic'],
+    'aha': ['aha', 'alpha hydroxy', 'glycolic', 'lactic', 'mandelic'],
+    'bha': ['bha', 'beta hydroxy', 'salicylic'],
+    'vitamin c': ['vitamin c', 'ascorbic', 'ascorbyl'],
+    'ascorbic acid': ['ascorbic'],
+    'benzoyl peroxide': ['benzoyl'],
+}
+
+
+def clean_active_tags(p):
+    if p.get('source') != 'catalog':
+        return 0
+    desc = ((p.get('name') or '') + ' ' + (p.get('description') or '')).lower()
+    dropped = [ing for ing in p['ingredients']
+               if ing in ACTIVE_EVIDENCE and not any(w in desc for w in ACTIVE_EVIDENCE[ing])]
+    if dropped:
+        p['ingredients'] = [i for i in p['ingredients'] if i not in dropped]
+        p['key_ingredients'] = [k for k in p.get('key_ingredients', []) if k.lower() not in dropped]
+    return len(dropped)
 
 
 PRODUCTS = load_products()
@@ -89,28 +120,32 @@ CONFLICT_RULES = [
         "group_a": ["retinol", "retinoic acid", "tretinoin", "retinaldehyde", "retinyl propionate", "hydroxypinacolone retinoate"],
         "group_b": ["glycolic acid", "lactic acid", "mandelic acid", "salicylic acid", "betaine salicylate", "alpha hydroxy acid", "aha", "bha", "gluconolactone", "lactobionic acid"],
         "severity": "high",
-        "message": "Retinoids + AHA/BHA in the same routine can over-exfoliate and damage your skin barrier.",
-        "tip": "Use your AHA/BHA on alternate nights or in the AM, and keep retinoids for PM-only nights."
+        "name_a": "vitamin A (retinol)", "name_b": "exfoliating acids (AHA/BHA)",
+        "message": "Using vitamin A (retinol) and exfoliating acids (AHA/BHA) together can over-exfoliate, leaving skin red, dry and irritated.",
+        "tip": "Use them on different nights: acids one night, retinol the next."
     },
     {
         "group_a": ["retinol", "retinoic acid", "tretinoin", "retinaldehyde", "retinyl propionate"],
         "group_b": ["ascorbic acid", "vitamin c", "3-o-ethyl ascorbic acid", "ascorbyl glucoside"],
         "severity": "medium",
-        "message": "Retinol and Vitamin C together can cause irritation and reduce each other's stability.",
-        "tip": "Use Vitamin C in the AM and retinoids in the PM — they complement each other across routines."
+        "name_a": "vitamin A (retinol)", "name_b": "vitamin C",
+        "message": "Vitamin A (retinol) and vitamin C at the same time can irritate skin and make each other less effective.",
+        "tip": "Use vitamin C in the morning and retinol at night."
     },
     {
         "group_a": ["benzoyl peroxide"],
         "group_b": ["retinol", "retinoic acid", "ascorbic acid", "vitamin c"],
         "severity": "high",
-        "message": "Benzoyl peroxide oxidizes and deactivates retinol and Vitamin C.",
-        "tip": "Use benzoyl peroxide in AM and your retinol or Vitamin C in PM — or on alternate days."
+        "name_a": "benzoyl peroxide (an acne treatment)", "name_b": "retinol or vitamin C",
+        "message": "Benzoyl peroxide breaks down retinol and vitamin C, so they stop working.",
+        "tip": "Use benzoyl peroxide in the morning and retinol or vitamin C at night, or on different days."
     },
     {
         "group_a": ["niacinamide"],
         "group_b": ["ascorbic acid"],
         "severity": "low",
-        "message": "Pure Vitamin C (ascorbic acid) and niacinamide can cause flushing in some people.",
+        "name_a": "niacinamide", "name_b": "pure vitamin C (ascorbic acid)",
+        "message": "Pure vitamin C and niacinamide can make some people's skin flush.",
         "tip": "Consider using them at different times, or choose a Vitamin C derivative like ascorbyl glucoside which is stable with niacinamide."
     }
 ]
@@ -123,6 +158,87 @@ CURRENT_ACTIVES = {
     "aha_bha":          {"label": "Your current AHA/BHA",           "ingredients": ["aha", "bha"]},
     "benzoyl_peroxide": {"label": "Your current benzoyl peroxide",  "ingredients": ["benzoyl peroxide"]},
 }
+
+
+# Plain-language notes on what common ingredients do (usability finding 2:
+# testers could repeat "picked for dryness" but not what the ingredients do).
+# General cosmetic descriptions, not medical claims.
+INGREDIENT_INFO = {
+    'hyaluronic acid': 'draws water into the skin to keep it hydrated and plump',
+    'sodium hyaluronate': 'a form of hyaluronic acid that holds water in the skin',
+    'ceramides': 'help rebuild the skin barrier so it holds moisture',
+    'niacinamide': 'vitamin B3; helps calm redness, even tone and refine pores',
+    'centella asiatica': 'a soothing plant extract (cica) that calms irritated skin',
+    'madecassoside': 'a soothing compound from centella that calms redness',
+    'green tea': 'an antioxidant that soothes and protects skin',
+    'collagen': 'a moisturizing protein that helps skin feel smoother',
+    'peptides': 'small proteins that support firmer-looking skin',
+    'adenosine': 'helps smooth the look of fine lines',
+    'vitamin c': 'an antioxidant that brightens dull skin and fades dark spots',
+    'ascorbic acid': 'pure vitamin C; brightens and fades dark spots',
+    'vitamin e': 'an antioxidant that moisturizes and protects skin',
+    'ferulic acid': 'an antioxidant that boosts vitamin C',
+    'tea tree': 'a plant oil that helps calm breakouts',
+    'salicylic acid': 'a BHA exfoliant that clears inside pores and helps with breakouts',
+    'bha': 'an exfoliating acid (like salicylic acid) that clears pores',
+    'aha': 'exfoliating acids (like glycolic acid) that smooth and brighten the surface',
+    'glycolic acid': 'an AHA exfoliant that smooths texture and brightens',
+    'lactic acid': 'a gentle AHA exfoliant that also hydrates',
+    'mandelic acid': 'a gentle AHA exfoliant for sensitive skin',
+    'retinol': 'vitamin A; speeds up skin renewal to smooth lines and fade spots',
+    'retinal': 'a faster-acting form of vitamin A (retinol)',
+    'retinyl propionate': 'a gentle form of vitamin A (retinol)',
+    'bakuchiol': 'a plant alternative to retinol that is gentler on skin',
+    'squalane': 'a light oil that moisturizes without feeling greasy',
+    'glycerin': 'a basic moisturizer that draws water into skin',
+    'rice extract': 'helps brighten and soften skin',
+    'mugwort': 'a soothing plant extract for irritated skin',
+    'kaolin clay': 'absorbs excess oil and cleans out pores',
+    'charcoal': 'absorbs oil and dirt from pores',
+    'activated charcoal': 'absorbs oil and dirt from pores',
+    'beta-glucan': 'soothes and hydrates sensitive skin',
+    'witch hazel': 'a plant extract that tightens the look of pores',
+    'snail mucin': 'hydrates and helps skin look smoother',
+    'snail secretion filtrate': 'hydrates and helps skin look smoother',
+    'zinc': 'helps control oil and calm breakouts',
+    'zinc pca': 'helps control oil and calm breakouts',
+    'zinc oxide': 'a mineral sunscreen that blocks UV rays',
+    'aloe vera': 'cools and soothes skin',
+    'allantoin': 'soothes and softens skin',
+    'propolis': 'a bee-made ingredient that soothes and hydrates',
+    'bifida ferment': 'a probiotic ferment that supports the skin barrier',
+    'shea butter': 'a rich butter that softens dry skin',
+    'vitamin b5': 'panthenol; soothes and hydrates',
+    'panthenol': 'vitamin B5; soothes and hydrates',
+    'caffeine': 'helps reduce puffiness around the eyes',
+    'alpha arbutin': 'helps fade dark spots',
+    'rosehip oil': 'a nourishing oil rich in fatty acids',
+    'amino acids': 'help skin hold onto moisture',
+    'oat extract': 'calms itchy, irritated skin',
+    'chamomile': 'a calming plant extract',
+    'ginseng': 'an antioxidant that helps skin look more energized',
+    'dimethicone': 'forms a smooth, protective layer that locks in moisture',
+}
+
+CONCERN_LABELS = {
+    'acne': 'breakouts', 'aging': 'fine lines', 'hyperpigmentation': 'dark spots',
+    'dryness': 'dryness', 'redness': 'redness', 'pores': 'large pores',
+    'dullness': 'dullness', 'dark circles': 'dark circles',
+}
+
+
+def ingredient_note(name):
+    """Look up a key ingredient, ignoring strengths like '10%' or 'SPF 30'."""
+    import re
+    base = re.sub(r'\s*(\d+(\.\d+)?%|spf\s*\d+)\s*$', '', name.lower()).strip()
+    return INGREDIENT_INFO.get(base)
+
+
+def plain_list(items):
+    items = list(items)
+    if len(items) <= 1:
+        return ''.join(items)
+    return ', '.join(items[:-1]) + ' and ' + items[-1]
 
 
 def detect_conflicts(product_ids, existing_actives=None):
@@ -152,6 +268,8 @@ def detect_conflicts(product_ids, existing_actives=None):
             b_products = sorted({p for _, ps in b_hits for p in ps})
             found_conflicts.append({
                 'severity': rule['severity'],
+                'name_a': rule.get('name_a', ''),
+                'name_b': rule.get('name_b', ''),
                 'message': rule['message'],
                 'tip': rule['tip'],
                 'products_a': a_products,
@@ -186,6 +304,18 @@ def score_product(product, profile):
     product_tier = tiers.get(product['price_tier'], 1)
     budget_tier = tiers.get(budget, 1)
     score -= abs(product_tier - budget_tier) * 15
+
+    # Avoid doubling up on, or clashing with, actives the user already uses
+    current = {i for key in profile.get('existing_actives', []) for i in CURRENT_ACTIVES.get(key, {}).get('ingredients', [])}
+    if current:
+        ings = {i.lower() for i in product.get('ingredients', [])}
+        for rule in CONFLICT_RULES:
+            a, b = set(rule['group_a']), set(rule['group_b'])
+            if (current & a and ings & b) or (current & b and ings & a):
+                score -= 50
+        retinoids = set(CONFLICT_RULES[0]['group_a']) | {'retinal'}
+        if ings & current or ('retinol' in current and ings & retinoids):
+            score -= 30
 
     # Sensitivity filters
     if 'fragrance_free' in sensitivities and not product['fragrance_free']:
@@ -244,9 +374,19 @@ def build_routine(profile):
     pm_routine = []
     step_order = sorted(routine.keys())
 
+    # Starter routine (finding 4: 6 steps felt like too much): cleanser,
+    # moisturiser and SPF, plus the single best treatment serum at night.
+    starter_ids = {p['id'] for s in (1, 5, 6) for p in routine.get(s, [])}
+    if routine.get(3):
+        starter_ids.add(routine[3][0]['id'])
+
+    def entry_for(p):
+        return {**p, 'why': build_why(p, profile), 'ingredient_notes': ingredient_notes(p),
+                'starter': p['id'] in starter_ids}
+
     for step in step_order:
         for p in routine.get(step, []):
-            entry = {**p, 'why': build_why(p, profile)}
+            entry = entry_for(p)
             if p.get('am') and step != 6:
                 am_routine.append(entry)
             if p.get('pm') and step != 6:
@@ -254,7 +394,7 @@ def build_routine(profile):
 
     # SPF is AM only
     for p in routine.get(6, []):
-        am_routine.append({**p, 'why': build_why(p, profile)})
+        am_routine.append(entry_for(p))
 
     # Sort by step
     am_routine.sort(key=lambda x: x['step'])
@@ -269,28 +409,55 @@ def build_routine(profile):
     mask_scored = sorted(mask_candidates, key=lambda p: score_product(p, profile), reverse=True)
     weekly_mask = mask_scored[0] if mask_scored else None
 
+    all_products = [p for step in routine.values() for p in step]
     return {
         'am': am_routine,
         'pm': pm_routine,
         'conflicts': conflicts,
-        'weekly_mask': weekly_mask
+        'coverage': concern_coverage(all_products, profile),
+        'weekly_mask': ({**weekly_mask, 'ingredient_notes': ingredient_notes(weekly_mask)}
+                        if weekly_mask else None),
     }
 
 
 def build_why(product, profile):
     skin_types = profile.get('skin_types') or ([profile.get('skin_type')] if profile.get('skin_type') else [])
     concerns = profile.get('concerns', [])
-    matched_concerns = [c for c in concerns if c in product.get('concerns', [])]
-    skin_label = ' + '.join(skin_types[:2]) if skin_types else 'your'
+    matched = [CONCERN_LABELS.get(c, c) for c in concerns if c in product.get('concerns', [])]
+    skin_match = [s for s in skin_types if s in product.get('skin_types', []) or 'all' in product.get('skin_types', [])]
 
-    if matched_concerns:
-        concern_str = ' and '.join(matched_concerns[:2])
-        return f"Chosen because your skin is {skin_label} and you're targeting {concern_str}."
-    elif any(s in product.get('skin_types', []) for s in skin_types):
-        return f"A great match for {skin_label} skin — gentle, effective, and well-tolerated."
+    parts = []
+    if matched:
+        parts.append(f"Helps with your {plain_list(matched)}.")
+    if skin_match:
+        parts.append(f"Made for {plain_list(skin_match)} skin.")
     elif 'all' in product.get('skin_types', []):
-        return f"Works for all skin types and fits your {profile.get('budget', 'mid')}-range budget."
-    return "A solid, well-reviewed pick for your routine."
+        parts.append("Works for all skin types.")
+    sentence = ' '.join(parts) if parts else 'A gentle, basic pick for this step.'
+    if 'fragrance_free' in profile.get('sensitivities', []) and product.get('fragrance_free'):
+        sentence += ' Fragrance-free, as you asked.'
+    return sentence
+
+
+def ingredient_notes(product, limit=3):
+    notes = []
+    for k in product.get('key_ingredients', []):
+        note = ingredient_note(k)
+        if note:
+            notes.append({'name': k, 'note': note})
+        if len(notes) >= limit:
+            break
+    return notes
+
+
+def concern_coverage(products, profile):
+    """Which of the user's concerns the routine covers (finding: a tester's
+    second concern, dark circles, wasn't addressed and nothing said so)."""
+    out = []
+    for c in profile.get('concerns', []):
+        hits = [p['name'] for p in products if c in p.get('concerns', [])]
+        out.append({'concern': CONCERN_LABELS.get(c, c), 'covered': bool(hits), 'products': hits[:3]})
+    return out
 
 
 @app.route('/')
@@ -313,7 +480,8 @@ def check_conflicts():
 
 
 # Anonymous usage tracking: no names, emails or quiz answers beyond the step reached
-ALLOWED_EVENTS = {'quiz_start', 'quiz_step', 'quiz_complete', 'confidence_rating', 'product_click'}
+ALLOWED_EVENTS = {'quiz_start', 'quiz_step', 'quiz_complete', 'confidence_rating', 'product_click',
+                  'variant', 'routine_view', 'checker_run'}
 
 
 @app.route('/api/event', methods=['POST'])
@@ -334,16 +502,14 @@ def track_event():
     return jsonify({'ok': True})
 
 
+@app.route('/api/ingredients', methods=['GET'])
+def get_ingredients():
+    return jsonify(INGREDIENT_INFO)
+
+
 @app.route('/api/products', methods=['GET'])
 def get_products():
     return jsonify(PRODUCTS)
-
-
-@app.route('/api/order', methods=['POST'])
-def place_order():
-    data = request.json
-    order_id = 'XC-' + __import__('random').randint(100000, 999999).__str__()
-    return jsonify({'success': True, 'order_id': order_id, 'message': 'Order placed successfully'})
 
 
 if __name__ == '__main__':

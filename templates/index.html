@@ -3,402 +3,324 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Cross Cleanse — Personalized Skincare Routines</title>
+  <title>Cross Cleanse: a skincare routine that fits your skin</title>
+  <meta name="description" content="Answer six questions and get a simple skincare routine, with plain-language reasons for every product and a check for ingredients that clash." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,300;1,400&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display&family=Raleway:wght@400;500;600&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="/static/css/style.css" />
 </head>
 <body>
 
-<!-- ── NAV ── -->
-<nav class="nav" id="mainNav">
-  <div class="nav-inner">
-    <div class="logo" onclick="showSection('home')">
-      <span class="logo-mark">✦</span>
-      <span>Cross Cleanse</span>
-    </div>
-    <div class="nav-links">
-      <button class="nav-link" onclick="showSection('catalog')">Shop</button>
-      <button class="nav-link" onclick="showSection('quiz')">Skin Quiz</button>
-    </div>
-    <div class="nav-actions">
-    </div>
-  </div>
-</nav>
+<a class="skip-link" href="#main">Skip to content</a>
 
-<!-- ══════════════════════════════════════
-     HOME
-══════════════════════════════════════ -->
+<header class="nav">
+  <div class="nav-inner">
+    <button class="logo" onclick="showSection('home')" aria-label="Cross Cleanse home">
+      <svg class="logo-mark" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3c3 4 3 14 0 18M12 3c-3 4-3 14 0 18M4 12h16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+      Cross Cleanse
+    </button>
+    <nav class="nav-links" aria-label="Main">
+      <button class="nav-link" data-nav="catalog" onclick="showSection('catalog')">Products</button>
+      <button class="nav-link" data-nav="checker" onclick="showSection('checker')">Conflict checker</button>
+      <button class="btn btn-small" onclick="showSection('quiz')">Take the quiz</button>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+
+<!-- ═══════════ HOME ═══════════ -->
 <section id="section-home" class="section active">
 
-  <!-- Hero -->
-  <div class="hero-wrap">
-    <div class="hero-bg"></div>
-    <div class="hero-overlay"></div>
-    <div class="hero-content">
-      <div class="powered-pill">
-        <span class="ai-dot"></span>
-        Ingredient-aware matching
+  <div class="hero">
+    <div class="hero-text">
+      <h1 class="hero-title">A routine made for<br /><em>your skin.</em></h1>
+      <p class="hero-sub">Answer six short questions. We'll match products to your skin, explain each pick in plain words, and warn you about ingredients that shouldn't be mixed.</p>
+      <div class="hero-actions">
+        <button class="btn" onclick="showSection('quiz')">Take the 2-minute quiz</button>
+        <button class="btn btn-ghost" onclick="showSection('checker')">Check products I already use</button>
       </div>
-      <h1 class="hero-title">Skincare that actually cares about<br /><em>your skin</em></h1>
-      <p class="hero-sub">
-        Answer 6 questions. Cross Cleanse builds a personalized AM + PM routine,
-        flags ingredient conflicts, and recommends products matched to your exact profile — not generic picks.
-      </p>
-      <div class="hero-ctas">
-        <button class="btn-primary btn-large" onclick="showSection('quiz')">Take the Skin Quiz →</button>
-        <button class="btn-glass" onclick="showSection('catalog')">Browse Products</button>
-      </div>
-      <p class="hero-note">Free to use · No credit card required · Takes under 3 minutes</p>
+      <p class="hero-note">Free, no account needed. We don't sell anything.</p>
+    </div>
+
+    <div class="hero-art" aria-hidden="true">
+      <svg viewBox="0 0 420 480" class="hero-svg">
+        <defs>
+          <clipPath id="arch"><path d="M20 480V210C20 105 105 20 210 20s190 85 190 190v270z"/></clipPath>
+          <linearGradient id="glass" x1="0" x2="1"><stop offset="0" stop-color="#FFFFFF" stop-opacity=".9"/><stop offset="1" stop-color="#E3EBF5" stop-opacity=".9"/></linearGradient>
+        </defs>
+        <g clip-path="url(#arch)">
+          <rect width="420" height="480" fill="#C9DCF0"/>
+          <g class="leaf-shadow" fill="#4F7DB8" opacity=".22">
+            <path d="M300 30c30 40 40 90 20 150-30-40-40-100-20-150z"/>
+            <path d="M340 70c10 50-5 100-45 140-5-50 10-100 45-140z"/>
+            <path d="M255 60c25 35 30 80 15 125-25-35-30-85-15-125z"/>
+            <path d="M318 175 296 32M318 175 340 70M318 175 262 60" stroke="#4F7DB8" stroke-width="3" fill="none"/>
+          </g>
+          <!-- stone pedestal -->
+          <path d="M70 360h280v120H70z" fill="#DCE4EE"/>
+          <ellipse cx="210" cy="360" rx="140" ry="22" fill="#EEF2F7"/>
+          <!-- tall moss bottle -->
+          <rect x="112" y="198" width="66" height="160" rx="10" fill="#23407A"/>
+          <rect x="126" y="170" width="38" height="30" rx="4" fill="#152A54"/>
+          <rect x="122" y="250" width="46" height="56" rx="3" fill="#F5F7FA" opacity=".9"/>
+          <path d="M130 266h30M130 278h22" stroke="#23407A" stroke-width="2"/>
+          <!-- dropper -->
+          <rect x="196" y="262" width="54" height="96" rx="8" fill="url(#glass)" stroke="#C3D1E3"/>
+          <rect x="209" y="236" width="28" height="28" rx="3" fill="#6F9BD1"/>
+          <ellipse cx="223" cy="230" rx="11" ry="9" fill="#4F7DB8"/>
+          <rect x="204" y="300" width="38" height="30" rx="2" fill="#C9DCF0" opacity=".7"/>
+          <!-- jar -->
+          <rect x="262" y="314" width="78" height="44" rx="8" fill="#FFFFFF" stroke="#DCE4EE"/>
+          <rect x="266" y="298" width="70" height="18" rx="4" fill="#9DBEE3"/>
+        </g>
+      </svg>
     </div>
   </div>
 
-  <!-- Trust strip -->
-  <div class="trust-strip reveal">
-    <div class="trust-item"><span class="trust-num">290+</span><span class="trust-label">Products</span></div>
-    <div class="trust-divider"></div>
-    <div class="trust-item"><span class="trust-num">4</span><span class="trust-label">Conflict Rule Sets</span></div>
-    <div class="trust-divider"></div>
-    <div class="trust-item"><span class="trust-num">6</span><span class="trust-label">Quiz Questions</span></div>
-    <div class="trust-divider"></div>
-    <div class="trust-item"><span class="trust-num">Free</span><span class="trust-label">Skin Quiz</span></div>
-  </div>
+  <p class="display-word display-hero" aria-hidden="true">cleanse</p>
 
-  <!-- AI Explanation -->
-  <div class="ai-section">
-    <div class="ai-section-inner">
-      <div class="ai-label-pill reveal">How it works</div>
-      <h2 class="section-title reveal">Four layers<br />working together for your skin</h2>
-      <p class="section-sub reveal">Most skincare apps just show you a list of products. Cross Cleanse understands your skin, sequences a full routine, and catches dangerous ingredient combinations before they damage your skin barrier.</p>
+  <ul class="promises">
+    <li><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M8 24 24 8M10 8h4v4M18 20h4v4" /><circle cx="9" cy="23" r="3"/><circle cx="23" cy="9" r="3"/></svg><span>Flags ingredients that clash</span></li>
+    <li><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M6 8h20v14H14l-6 5v-5H6z"/><path d="M11 14h10M11 18h6"/></svg><span>Explains every pick in plain words</span></li>
+    <li><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="10"/><path d="M16 10v6l4 3"/></svg><span>Six questions, about two minutes</span></li>
+    <li><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M6 10h20l-2 14H8z"/><path d="M12 10a4 4 0 0 1 8 0"/></svg><span>Links to buy; we sell nothing</span></li>
+  </ul>
 
-      <div class="ai-grid stagger">
-        <div class="ai-card">
-          <div class="ai-card-num">01</div>
-          <h3>Profile Builder</h3>
-          <p>Understands your skin type, concerns, lifestyle, and sensitivities through a focused 6-question quiz — no lengthy intake form required.</p>
-          <div class="ai-card-tag">Onboarding Quiz</div>
-        </div>
-        <div class="ai-card">
-          <div class="ai-card-num">02</div>
-          <h3>Catalog Recommender</h3>
-          <p>Matches products from the catalog to your profile using ingredient analysis and concern scoring — never generic top-10 lists.</p>
-          <div class="ai-card-tag">Ingredient Matching</div>
-        </div>
-        <div class="ai-card ai-card-highlight">
-          <div class="ai-card-num">03</div>
-          <h3>Conflict Detector</h3>
-          <p>Flags ingredient combinations you should never use together — like retinol + AHA/BHA on the same night — before they wreck your skin barrier.</p>
-          <div class="ai-card-tag">The Real Differentiator</div>
-        </div>
-        <div class="ai-card">
-          <div class="ai-card-num">04</div>
-          <h3>Routine Generator</h3>
-          <p>Sequences your products into a clear AM + PM routine with a one-sentence explanation for each pick, so you always know the why.</p>
-          <div class="ai-card-tag">Full Routine Output</div>
-        </div>
-      </div>
+  <section class="band how" aria-labelledby="how-title">
+    <h2 id="how-title" class="h2">How it works</h2>
+    <ol class="how-steps">
+      <li><span class="how-num">1</span><h3>Answer six questions</h3><p>Your skin type, what bothers you, your budget, and anything you already use.</p></li>
+      <li><span class="how-num">2</span><h3>Start with the essentials</h3><p>Get a short starter routine first. The full routine is one tap away when you want more.</p></li>
+      <li><span class="how-num">3</span><h3>Know what not to mix</h3><p>If two products shouldn't be used together, we name them and tell you what to do instead.</p></li>
+    </ol>
+  </section>
+
+  <section class="band" aria-labelledby="steps-title">
+    <div class="band-head">
+      <h2 id="steps-title" class="h2">Browse by step</h2>
+      <button class="link" onclick="showSection('catalog')">See all products</button>
     </div>
-  </div>
+    <div class="category-row" id="category-row"></div>
+  </section>
 
-  <!-- Powered by AI Statement -->
-  <div class="ai-statement-section">
-    <div class="ai-statement-inner">
-      <div class="ai-statement-badge reveal">
-        How Recommendations Work
-      </div>
-      <h2 class="ai-statement-title reveal">This isn't a quiz that leads to a product grid.</h2>
-      <p class="ai-statement-body reveal">
-        Cross Cleanse scores every product against your skin type, concerns, budget and ingredient preferences.
-        Every routine is sequenced in the correct application order, every product comes with a personalized reason,
-        and every recommendation is cross-checked for ingredient conflicts — automatically.
-      </p>
-      <div class="ai-proof-grid stagger">
-        <div class="ai-proof-item">
-          <strong>Ingredient Analysis</strong>
-          <span>Products scored on how well their skin types, concerns and ingredients match your profile</span>
-        </div>
-        <div class="ai-proof-item">
-          <strong>Conflict Protection</strong>
-          <span>4 conflict rule sets covering retinoids, acids, vitamin C, and benzoyl peroxide interactions</span>
-        </div>
-        <div class="ai-proof-item">
-          <strong>Concern Matching</strong>
-          <span>Prioritizes products targeting your top 3 concerns, weighted by your skin type and budget</span>
-        </div>
-        <div class="ai-proof-item">
-          <strong>Routine Sequencing</strong>
-          <span>Correct application order: cleanse → tone → treat → eye → moisturise → protect</span>
-        </div>
-      </div>
-      <button class="btn-primary btn-large" onclick="showSection('quiz')">Get Your Routine →</button>
+  <section class="band library" aria-labelledby="lib-title">
+    <div class="library-intro">
+      <h2 id="lib-title" class="h2">What the ingredients actually do</h2>
+      <p>Labels are full of names nobody explains. Here are the ones you'll see most in our routines.</p>
     </div>
-  </div>
+    <dl class="library-list" id="library-list"></dl>
+  </section>
 
-  <!-- How It Works Steps -->
-  <div class="how-section">
-    <div class="how-section-inner">
-      <h2 class="section-title reveal">From quiz to routine in 3 minutes</h2>
-      <div class="how-steps stagger">
-        <div class="how-step">
-          <div class="how-step-num">1</div>
-          <div class="how-step-body">
-            <h3>Take the Skin Quiz</h3>
-            <p>6 questions about your skin type, top concerns, budget, and sensitivities. Free, no account needed.</p>
-          </div>
-        </div>
-        <div class="how-step-arrow">→</div>
-        <div class="how-step">
-          <div class="how-step-num">2</div>
-          <div class="how-step-body">
-            <h3>Get Your Routine</h3>
-            <p>Cross Cleanse builds your personalized AM + PM routine with conflict warnings and a "why" for every product.</p>
-          </div>
-        </div>
-        <div class="how-step-arrow">→</div>
-        <div class="how-step">
-          <div class="how-step-num">3</div>
-          <div class="how-step-body">
-            <h3>Shop at Trusted Retailers</h3>
-            <p>Each product links to a retailer where you can buy it. Cross Cleanse doesn't sell products itself.</p>
-          </div>
-        </div>
-      </div>
+  <section class="checker-band" aria-labelledby="cb-title">
+    <div>
+      <h2 id="cb-title" class="h2">Already using retinol or an acid?</h2>
+      <p>Some strong ingredients cancel each other out or irritate skin when used together. Check before you add something new.</p>
     </div>
-  </div>
+    <button class="btn btn-light" onclick="showSection('checker')">Open the conflict checker</button>
+  </section>
 
-  <!-- Optional Intake Note -->
-  <div class="intake-teaser reveal">
-    <div class="intake-teaser-inner">
-      <div class="intake-tag">Optional · Non-intrusive</div>
-      <h3>Want hyper-personalized results?</h3>
-      <p>After creating a free account, you can complete an optional skin profile essay. Coming soon: it will use things a quiz can't fully capture, like your climate, water type and lifestyle, to narrow results further. Completely optional, takes 2 minutes, and you can skip it anytime.</p>
-    </div>
-  </div>
-
-  <!-- Featured Products strip -->
-  <div class="featured-section">
-    <div class="featured-inner">
-      <div class="featured-header reveal">
-        <h2 class="section-title" style="margin-bottom:4px">Featured Products</h2>
-        <button class="btn-link" onclick="showSection('catalog')">View all products →</button>
-      </div>
-      <div class="featured-grid stagger" id="featured-grid"></div>
-    </div>
-  </div>
-
-  <!-- Footer -->
   <footer class="footer">
-    <div class="footer-inner">
-      <div class="logo" style="margin-bottom:8px">
-        <span class="logo-mark">✦</span><span>Cross Cleanse</span>
-      </div>
-      <p>Personalized skincare routines built for real people.</p>
-      <p class="footer-small">Cross Cleanse doesn't sell products; links go to independent retailers. Recommendations are general skincare guidance, not medical advice. For persistent skin problems, see a dermatologist.</p>
-      <p class="footer-small">© 2026 Cross Cleanse · Free to use · Anonymous usage stats only</p>
-    </div>
+    <div class="footer-brand">Cross Cleanse</div>
+    <p>Cross Cleanse doesn't sell products. Links go to Amazon search results. Recommendations are general skincare guidance, not medical advice; for ongoing skin problems, see a dermatologist.</p>
+    <p class="footer-small">© 2026 Cross Cleanse. We collect anonymous usage stats only: no names, no emails.</p>
+    <p class="display-word display-foot" aria-hidden="true">cross cleanse</p>
   </footer>
-
 </section>
 
-<!-- ══════════════════════════════════════
-     QUIZ
-══════════════════════════════════════ -->
+<!-- ═══════════ QUIZ ═══════════ -->
 <section id="section-quiz" class="section">
-  <div class="quiz-container">
-    <div class="quiz-header">
-      <button class="btn-ghost" onclick="showSection('home')">← Back</button>
-      <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+  <div class="quiz">
+    <div class="quiz-top">
+      <button class="link" onclick="quizBack()">Back</button>
+      <div class="progress" role="progressbar" aria-valuemin="1" aria-valuemax="6" aria-valuenow="1" id="progress"><div class="progress-fill" id="progressFill"></div></div>
       <span class="progress-label" id="progressLabel">1 of 6</span>
     </div>
 
-    <!-- Step 1 -->
     <div class="quiz-step active" id="step-1">
-      <h2 class="quiz-question">What's your skin type?</h2>
-      <p class="quiz-hint">Select up to 3 that apply — skin can be multiple things at once.</p>
-      <div class="option-grid multi">
-        <button class="option-card" data-field="skin_types" data-value="dry" onclick="toggleSkinType(this)">
-          <strong>Dry</strong><small>Tight, flaky, or rough. Always needs moisture.</small>
-        </button>
-        <button class="option-card" data-field="skin_types" data-value="oily" onclick="toggleSkinType(this)">
-          <strong>Oily</strong><small>Shiny all over. Prone to breakouts.</small>
-        </button>
-        <button class="option-card" data-field="skin_types" data-value="combination" onclick="toggleSkinType(this)">
-          <strong>Combination</strong><small>Oily T-zone, dry or normal cheeks.</small>
-        </button>
-        <button class="option-card" data-field="skin_types" data-value="normal" onclick="toggleSkinType(this)">
-          <strong>Normal</strong><small>Balanced — not too oily, not too dry.</small>
-        </button>
-        <button class="option-card" data-field="skin_types" data-value="sensitive" onclick="toggleSkinType(this)">
-          <strong>Sensitive</strong><small>Reacts easily — redness, stinging, itching.</small>
-        </button>
+      <h2 class="quiz-q">What's your skin type?</h2>
+      <p class="quiz-hint">Pick up to 3. Skin can be more than one thing.</p>
+      <div class="options">
+        <button class="option" data-field="skin_types" data-value="dry" onclick="toggleSkinType(this)"><strong>Dry</strong><small>Feels tight, flaky or rough.</small></button>
+        <button class="option" data-field="skin_types" data-value="oily" onclick="toggleSkinType(this)"><strong>Oily</strong><small>Shiny all over, breaks out easily.</small></button>
+        <button class="option" data-field="skin_types" data-value="combination" onclick="toggleSkinType(this)"><strong>Combination</strong><small>Oily forehead and nose, dry or normal cheeks.</small></button>
+        <button class="option" data-field="skin_types" data-value="normal" onclick="toggleSkinType(this)"><strong>Normal</strong><small>Not too oily, not too dry.</small></button>
+        <button class="option" data-field="skin_types" data-value="sensitive" onclick="toggleSkinType(this)"><strong>Sensitive</strong><small>Reacts easily with redness, stinging or itching.</small></button>
       </div>
-      <button class="btn-primary step-next" onclick="nextStep(1)">Continue →</button>
+      <p class="quiz-help">Not sure? Wash your face, wait an hour, and look in a mirror. Shine all over means oily; shine only on your forehead and nose means combination.</p>
+      <button class="btn step-next" onclick="nextStep(1)">Continue</button>
     </div>
 
-    <!-- Step 2 -->
     <div class="quiz-step" id="step-2">
-      <h2 class="quiz-question">What are your main skin concerns?</h2>
-      <p class="quiz-hint">Pick up to 3. We'll prioritize these when building your routine.</p>
-      <div class="option-grid multi">
-        <button class="option-card" data-field="concerns" data-value="acne" onclick="toggleOption(this)"><strong>Acne & Blemishes</strong><small>Active breakouts or blemish-prone skin.</small></button>
-        <button class="option-card" data-field="concerns" data-value="aging" onclick="toggleOption(this)"><strong>Anti-Aging</strong><small>Fine lines, wrinkles, loss of firmness.</small></button>
-        <button class="option-card" data-field="concerns" data-value="hyperpigmentation" onclick="toggleOption(this)"><strong>Dark Spots</strong><small>Hyperpigmentation, melasma, uneven tone.</small></button>
-        <button class="option-card" data-field="concerns" data-value="dryness" onclick="toggleOption(this)"><strong>Dryness</strong><small>Tight feeling, flaking, or dull plumpness.</small></button>
-        <button class="option-card" data-field="concerns" data-value="redness" onclick="toggleOption(this)"><strong>Redness</strong><small>Flushing, rosacea, or reactive skin.</small></button>
-        <button class="option-card" data-field="concerns" data-value="pores" onclick="toggleOption(this)"><strong>Large Pores</strong><small>Visible pores, especially nose and cheeks.</small></button>
-        <button class="option-card" data-field="concerns" data-value="dullness" onclick="toggleOption(this)"><strong>Dullness</strong><small>Lack of glow or rough, tired-looking skin.</small></button>
-        <button class="option-card" data-field="concerns" data-value="dark circles" onclick="toggleOption(this)"><strong>Dark Circles</strong><small>Under-eye darkness or puffiness.</small></button>
+      <h2 class="quiz-q">What would you like to improve?</h2>
+      <p class="quiz-hint">Pick up to 3. We'll make sure your routine covers each one.</p>
+      <div class="options">
+        <button class="option" data-field="concerns" data-value="acne" onclick="toggleOption(this)"><strong>Breakouts</strong><small>Pimples, blackheads or blemishes.</small></button>
+        <button class="option" data-field="concerns" data-value="aging" onclick="toggleOption(this)"><strong>Fine lines</strong><small>Wrinkles or loss of firmness.</small></button>
+        <button class="option" data-field="concerns" data-value="hyperpigmentation" onclick="toggleOption(this)"><strong>Dark spots</strong><small>Uneven tone or marks left by acne.</small></button>
+        <button class="option" data-field="concerns" data-value="dryness" onclick="toggleOption(this)"><strong>Dryness</strong><small>Tightness or flaking.</small></button>
+        <button class="option" data-field="concerns" data-value="redness" onclick="toggleOption(this)"><strong>Redness</strong><small>Flushing or easily irritated skin.</small></button>
+        <button class="option" data-field="concerns" data-value="pores" onclick="toggleOption(this)"><strong>Large pores</strong><small>Visible pores on the nose and cheeks.</small></button>
+        <button class="option" data-field="concerns" data-value="dullness" onclick="toggleOption(this)"><strong>Dullness</strong><small>Skin looks tired or lacks glow.</small></button>
+        <button class="option" data-field="concerns" data-value="dark circles" onclick="toggleOption(this)"><strong>Dark circles</strong><small>Darkness or puffiness under the eyes.</small></button>
       </div>
-      <button class="btn-primary step-next" onclick="nextStep(2)">Continue →</button>
+      <button class="btn step-next" onclick="nextStep(2)">Continue</button>
     </div>
 
-    <!-- Step 3 -->
     <div class="quiz-step" id="step-3">
-      <h2 class="quiz-question">What's your skincare budget?</h2>
-      <p class="quiz-hint">Great skin doesn't have to be expensive — we have options across all ranges.</p>
-      <div class="option-grid">
-        <button class="option-card" data-field="budget" data-value="budget" onclick="selectOption(this)">
-          <strong>Budget-Friendly</strong><small>Under $20/product. CeraVe, The Ordinary, The Inkey List.</small>
-        </button>
-        <button class="option-card" data-field="budget" data-value="mid" onclick="selectOption(this)">
-          <strong>Mid-Range</strong><small>$20–$60/product. Paula's Choice, Cosrx, Pixi.</small>
-        </button>
-        <button class="option-card" data-field="budget" data-value="luxury" onclick="selectOption(this)">
-          <strong>Luxury</strong><small>$60+/product. Skinceuticals, Estée Lauder, Elemis.</small>
-        </button>
+      <h2 class="quiz-q">How much do you want to spend per product?</h2>
+      <p class="quiz-hint">Pick one: the range most of your products should be in.</p>
+      <div class="options">
+        <button class="option" data-field="budget" data-value="budget" onclick="selectOption(this)"><strong>Under $20</strong><small>Drugstore and affordable brands.</small></button>
+        <button class="option" data-field="budget" data-value="mid" onclick="selectOption(this)"><strong>$20 to $60</strong><small>Mid-range brands.</small></button>
+        <button class="option" data-field="budget" data-value="luxury" onclick="selectOption(this)"><strong>Over $60</strong><small>High-end brands.</small></button>
       </div>
-      <button class="btn-primary step-next" onclick="nextStep(3)">Continue →</button>
+      <button class="btn step-next" onclick="nextStep(3)">Continue</button>
     </div>
 
-    <!-- Step 4 -->
     <div class="quiz-step" id="step-4">
-      <h2 class="quiz-question">Any ingredient preferences?</h2>
-      <p class="quiz-hint">We'll filter out products that don't meet your requirements.</p>
-      <div class="option-grid multi">
-        <button class="option-card" data-field="sensitivities" data-value="fragrance_free" onclick="toggleOption(this)">
-          <strong>Fragrance-Free</strong><small>Avoid all added fragrances and essential oils.</small>
-        </button>
-        <button class="option-card" data-field="sensitivities" data-value="alcohol_free" onclick="toggleOption(this)">
-          <strong>Alcohol-Free</strong><small>Avoid drying alcohols (denatured, SD alcohol).</small>
-        </button>
-        <button class="option-card selected" data-field="sensitivities" data-value="none" onclick="selectSensitivity(this)" id="sensitivityNone">
-          <strong>No restrictions</strong><small>I tolerate most ingredients well.</small>
-        </button>
+      <h2 class="quiz-q">Anything you want to avoid?</h2>
+      <p class="quiz-hint">We'll leave out products that contain these.</p>
+      <div class="options">
+        <button class="option" data-field="sensitivities" data-value="fragrance_free" onclick="toggleOption(this)"><strong>Fragrance</strong><small>Added scent and essential oils.</small></button>
+        <button class="option" data-field="sensitivities" data-value="alcohol_free" onclick="toggleOption(this)"><strong>Drying alcohol</strong><small>Listed as alcohol denat. or SD alcohol.</small></button>
+        <button class="option selected" data-field="sensitivities" data-value="none" data-exclusive="true" onclick="toggleOption(this)" id="sensitivityNone"><strong>Nothing to avoid</strong><small>Most ingredients are fine for me.</small></button>
       </div>
-      <button class="btn-primary step-next" onclick="nextStep(4)">Continue →</button>
+      <button class="btn step-next" onclick="nextStep(4)">Continue</button>
     </div>
 
-    <!-- Step 5 -->
     <div class="quiz-step" id="step-5">
-      <h2 class="quiz-question">How experienced are you with skincare?</h2>
-      <p class="quiz-hint">This helps us calibrate ingredient strength and routine complexity.</p>
-      <div class="option-grid">
-        <button class="option-card" data-field="experience" data-value="beginner" onclick="selectOption(this)">
-          <strong>Beginner</strong><small>New to skincare — I want simple, foolproof routines.</small>
-        </button>
-        <button class="option-card" data-field="experience" data-value="intermediate" onclick="selectOption(this)">
-          <strong>Some experience</strong><small>I have a basic routine and am ready to add actives.</small>
-        </button>
-        <button class="option-card" data-field="experience" data-value="advanced" onclick="selectOption(this)">
-          <strong>Experienced</strong><small>I know my ingredients and want targeted recommendations.</small>
-        </button>
+      <h2 class="quiz-q">How familiar are you with skincare?</h2>
+      <p class="quiz-hint">This sets how strong the products are.</p>
+      <div class="options">
+        <button class="option" data-field="experience" data-value="beginner" onclick="selectOption(this)"><strong>New to it</strong><small>I want something simple that's hard to get wrong.</small></button>
+        <button class="option" data-field="experience" data-value="intermediate" onclick="selectOption(this)"><strong>I have the basics</strong><small>I use a cleanser and moisturizer and want to add more.</small></button>
+        <button class="option" data-field="experience" data-value="advanced" onclick="selectOption(this)"><strong>I know my ingredients</strong><small>I want targeted picks.</small></button>
       </div>
-      <button class="btn-primary step-next" onclick="nextStep(5)">Continue →</button>
+      <button class="btn step-next" onclick="nextStep(5)">Continue</button>
     </div>
 
-    <!-- Step 6 -->
     <div class="quiz-step" id="step-6">
-      <h2 class="quiz-question">Do you currently use any actives?</h2>
-      <p class="quiz-hint">We'll use this for conflict detection — flagging combinations you should avoid.</p>
-      <div class="option-grid multi">
-        <button class="option-card" data-field="existing_actives" data-value="retinol" onclick="toggleOption(this)"><strong>Retinol / Retinoids</strong><small>Any vitamin A derivative.</small></button>
-        <button class="option-card" data-field="existing_actives" data-value="vitamin_c" onclick="toggleOption(this)"><strong>Vitamin C</strong><small>Ascorbic acid or C derivatives.</small></button>
-        <button class="option-card" data-field="existing_actives" data-value="aha_bha" onclick="toggleOption(this)"><strong>AHAs or BHAs</strong><small>Glycolic, lactic, mandelic, or salicylic acid.</small></button>
-        <button class="option-card" data-field="existing_actives" data-value="benzoyl_peroxide" onclick="toggleOption(this)"><strong>Benzoyl Peroxide</strong><small>Common in acne treatments.</small></button>
-        <button class="option-card" data-field="existing_actives" data-value="none_actives" onclick="toggleOption(this)"><strong>None yet</strong><small>I haven't added actives to my routine.</small></button>
+      <h2 class="quiz-q">Do you already use any of these?</h2>
+      <p class="quiz-hint">Some strong ingredients shouldn't be mixed. Check the labels on your products, or pick "I'm not sure".</p>
+      <div class="options">
+        <button class="option" data-field="existing_actives" data-value="retinol" onclick="toggleOption(this)"><strong>Retinol (vitamin A)</strong><small>An anti-aging cream or serum. Labels say retinol, retinal or retinoid.</small></button>
+        <button class="option" data-field="existing_actives" data-value="vitamin_c" onclick="toggleOption(this)"><strong>Vitamin C</strong><small>A brightening serum. Labels say vitamin C or ascorbic acid.</small></button>
+        <button class="option" data-field="existing_actives" data-value="aha_bha" onclick="toggleOption(this)"><strong>Exfoliating acids</strong><small>Peels or toners with glycolic, lactic or salicylic acid.</small></button>
+        <button class="option" data-field="existing_actives" data-value="benzoyl_peroxide" onclick="toggleOption(this)"><strong>Benzoyl peroxide</strong><small>An acne cream or face wash.</small></button>
+        <button class="option" data-field="existing_actives" data-value="none_actives" data-exclusive="true" onclick="toggleOption(this)"><strong>None of these</strong><small>I don't use any of them right now.</small></button>
+        <button class="option" data-field="existing_actives" data-value="not_sure" data-exclusive="true" onclick="toggleOption(this)"><strong>I'm not sure</strong><small>That's fine. You can check later with the conflict checker.</small></button>
       </div>
-      <button class="btn-primary" onclick="submitQuiz()">Build My Routine</button>
+      <button class="btn step-next" onclick="submitQuiz()">Show my routine</button>
     </div>
   </div>
 </section>
 
-<!-- ══════════════════════════════════════
-     RESULTS
-══════════════════════════════════════ -->
+<!-- ═══════════ RESULTS ═══════════ -->
 <section id="section-results" class="section">
-  <div class="results-container">
-    <div class="results-header">
-      <button class="btn-ghost" onclick="showSection('quiz')">← Retake</button>
-      <div>
-        <div class="powered-pill powered-pill-sm" style="margin-bottom:8px"><span class="ai-dot"></span> Your Matched Routine</div>
-        <h1 class="results-title">Your Personalized Routine</h1>
-        <p class="results-sub" id="results-sub"></p>
+  <div class="results">
+    <div class="results-head">
+      <h1 class="h1">Your routine</h1>
+      <p class="results-sub" id="results-sub"></p>
+      <div class="coverage" id="coverage"></div>
+    </div>
+
+    <div id="conflicts-section" class="conflicts hidden" aria-live="polite"></div>
+
+    <div class="results-controls">
+      <div class="segmented" role="group" aria-label="Routine length">
+        <button class="view-btn" data-view="starter" onclick="setRoutineView('starter')">Starter</button>
+        <button class="view-btn" data-view="full" onclick="setRoutineView('full')">Full routine</button>
+      </div>
+      <div class="tabs" role="tablist">
+        <button class="tab active" role="tab" aria-selected="true" data-tab="am" onclick="showTab('am')">Morning</button>
+        <button class="tab" role="tab" aria-selected="false" data-tab="pm" onclick="showTab('pm')">Evening</button>
+        <button class="tab" role="tab" aria-selected="false" data-tab="weekly" onclick="showTab('weekly')">Weekly</button>
       </div>
     </div>
+    <p class="view-note" id="view-note"></p>
 
-    <div id="conflicts-section" class="conflicts-section hidden"></div>
+    <div id="tab-am" class="tab-panel active"><p class="panel-intro">Use in this order every morning. Sunscreen goes last.</p><div class="routine-list" id="am-list"></div></div>
+    <div id="tab-pm" class="tab-panel"><p class="panel-intro">Use in this order every evening. Give each layer a minute to sink in.</p><div class="routine-list" id="pm-list"></div></div>
+    <div id="tab-weekly" class="tab-panel"><p class="panel-intro">Optional, once or twice a week.</p><div class="routine-list" id="weekly-list"></div></div>
 
-    <div class="routine-tabs">
-      <button class="tab-btn active" id="tab-btn-am" onclick="showTab('am', this)">Morning</button>
-      <button class="tab-btn" id="tab-btn-pm" onclick="showTab('pm', this)">Evening</button>
-      <button class="tab-btn" id="tab-btn-weekly" onclick="showTab('weekly', this)">Weekly</button>
-    </div>
-
-    <div id="tab-am" class="tab-content active">
-      <div class="routine-intro">Apply every <strong>morning</strong> in this exact order. Finish with SPF — always.</div>
-      <div class="routine-list" id="am-list"></div>
-    </div>
-    <div id="tab-pm" class="tab-content">
-      <div class="routine-intro">Apply every <strong>evening</strong>. Let each layer absorb 60 seconds before the next.</div>
-      <div class="routine-list" id="pm-list"></div>
-    </div>
-    <div id="tab-weekly" class="tab-content">
-      <div class="routine-intro">Use <strong>1–2× per week</strong>. Don't layer with actives on the same night.</div>
-      <div class="routine-list" id="weekly-list"></div>
-    </div>
-
-    <div class="confidence-card">
-      <h3>Feel confident about your routine?</h3>
-      <p>Rate how confident you feel about this routine.</p>
-      <div class="confidence-rating">
-        <div class="stars" id="confidence-stars">
-          <span class="star" onclick="rateStar(1)">★</span>
-          <span class="star" onclick="rateStar(2)">★</span>
-          <span class="star" onclick="rateStar(3)">★</span>
-          <span class="star" onclick="rateStar(4)">★</span>
-          <span class="star" onclick="rateStar(5)">★</span>
-        </div>
-        <span id="star-label"></span>
+    <div class="confidence">
+      <h3>How confident do you feel about this routine?</h3>
+      <div class="stars" role="radiogroup" aria-label="Confidence from 1 to 5">
+        <button class="star" onclick="rateStar(1)" aria-label="1 of 5">1</button>
+        <button class="star" onclick="rateStar(2)" aria-label="2 of 5">2</button>
+        <button class="star" onclick="rateStar(3)" aria-label="3 of 5">3</button>
+        <button class="star" onclick="rateStar(4)" aria-label="4 of 5">4</button>
+        <button class="star" onclick="rateStar(5)" aria-label="5 of 5">5</button>
       </div>
+      <p id="star-label" class="star-label">1 is not at all, 5 is very confident.</p>
+    </div>
+
+    <div class="results-foot">
+      <button class="btn btn-ghost" onclick="restartQuiz()">Retake the quiz</button>
+      <button class="btn btn-ghost" onclick="showSection('checker')">Check other products</button>
     </div>
   </div>
 </section>
 
-<!-- ══════════════════════════════════════
-     CATALOG
-══════════════════════════════════════ -->
+<!-- ═══════════ CONFLICT CHECKER ═══════════ -->
+<section id="section-checker" class="section">
+  <div class="checker">
+    <h1 class="h1">Conflict checker</h1>
+    <p class="lede">Tell us what you use, and we'll check whether any of it shouldn't be mixed.</p>
+
+    <h2 class="h3">What's in your routine now?</h2>
+    <div class="chip-row" id="checker-actives">
+      <button class="chip" data-active="retinol" onclick="toggleChip(this)">Retinol (vitamin A)</button>
+      <button class="chip" data-active="vitamin_c" onclick="toggleChip(this)">Vitamin C</button>
+      <button class="chip" data-active="aha_bha" onclick="toggleChip(this)">Exfoliating acids (AHA/BHA)</button>
+      <button class="chip" data-active="benzoyl_peroxide" onclick="toggleChip(this)">Benzoyl peroxide</button>
+    </div>
+
+    <h2 class="h3">Add products from our list</h2>
+    <div class="search">
+      <label for="checker-search" class="visually-hidden">Search products</label>
+      <input id="checker-search" type="search" placeholder="Search by product or brand" autocomplete="off" oninput="checkerSearch(this.value)" />
+      <ul class="search-results" id="checker-results" role="listbox"></ul>
+    </div>
+    <ul class="picked" id="checker-picked"></ul>
+
+    <button class="btn" onclick="runChecker()">Check for conflicts</button>
+    <div id="checker-output" class="checker-output" aria-live="polite"></div>
+  </div>
+</section>
+
+<!-- ═══════════ CATALOG ═══════════ -->
 <section id="section-catalog" class="section">
-  <div class="catalog-container">
-    <div class="catalog-header">
+  <div class="catalog">
+    <div class="catalog-head">
       <div>
-        <h1 class="page-title">Shop All Products</h1>
-        <p class="page-sub">Skincare matched to your profile across every routine step</p>
+        <h1 class="h1">Products</h1>
+        <p class="lede">Every product we can recommend. Filter by what matters to you.</p>
       </div>
-      <button class="btn-primary btn-sm" onclick="showSection('quiz')">Get Recommendations</button>
+      <button class="btn" onclick="showSection('quiz')">Get matched instead</button>
     </div>
 
     <div class="catalog-layout">
-      <!-- Filters sidebar -->
-      <aside class="filters-sidebar">
-        <div class="filter-header">
-          <h3>Filter</h3>
-          <button class="btn-link" onclick="clearFilters()">Clear all</button>
-        </div>
-
+      <aside class="filters" aria-label="Filters">
         <div class="filter-group">
-          <div class="filter-label">Skin Type</div>
-          <div class="filter-chips" id="filter-skin">
+          <h3>Step</h3>
+          <div class="chip-row">
+            <button class="chip" data-filter="type" data-value="Cleanser" onclick="toggleFilter(this)">Cleanser</button>
+            <button class="chip" data-filter="type" data-value="Toner" onclick="toggleFilter(this)">Toner</button>
+            <button class="chip" data-filter="type" data-value="Serum" onclick="toggleFilter(this)">Serum</button>
+            <button class="chip" data-filter="type" data-value="Moisturiser" onclick="toggleFilter(this)">Moisturizer</button>
+            <button class="chip" data-filter="type" data-value="SPF" onclick="toggleFilter(this)">Sunscreen</button>
+            <button class="chip" data-filter="type" data-value="Eye Care" onclick="toggleFilter(this)">Eye care</button>
+            <button class="chip" data-filter="type" data-value="Mask" onclick="toggleFilter(this)">Mask</button>
+            <button class="chip" data-filter="type" data-value="Exfoliator" onclick="toggleFilter(this)">Exfoliator</button>
+            <button class="chip" data-filter="type" data-value="Oil" onclick="toggleFilter(this)">Oil</button>
+          </div>
+        </div>
+        <div class="filter-group">
+          <h3>Skin type</h3>
+          <div class="chip-row">
             <button class="chip" data-filter="skin" data-value="dry" onclick="toggleFilter(this)">Dry</button>
             <button class="chip" data-filter="skin" data-value="oily" onclick="toggleFilter(this)">Oily</button>
             <button class="chip" data-filter="skin" data-value="combination" onclick="toggleFilter(this)">Combination</button>
@@ -406,66 +328,47 @@
             <button class="chip" data-filter="skin" data-value="sensitive" onclick="toggleFilter(this)">Sensitive</button>
           </div>
         </div>
-
         <div class="filter-group">
-          <div class="filter-label">Product Type</div>
-          <div class="filter-chips" id="filter-type">
-            <button class="chip" data-filter="type" data-value="Cleanser" onclick="toggleFilter(this)">Cleanser</button>
-            <button class="chip" data-filter="type" data-value="Toner" onclick="toggleFilter(this)">Toner</button>
-            <button class="chip" data-filter="type" data-value="Serum" onclick="toggleFilter(this)">Serum</button>
-            <button class="chip" data-filter="type" data-value="Moisturiser" onclick="toggleFilter(this)">Moisturiser</button>
-            <button class="chip" data-filter="type" data-value="SPF" onclick="toggleFilter(this)">SPF</button>
-            <button class="chip" data-filter="type" data-value="Eye Care" onclick="toggleFilter(this)">Eye Care</button>
-            <button class="chip" data-filter="type" data-value="Oil" onclick="toggleFilter(this)">Oil</button>
-            <button class="chip" data-filter="type" data-value="Mask" onclick="toggleFilter(this)">Mask</button>
-            <button class="chip" data-filter="type" data-value="Exfoliator" onclick="toggleFilter(this)">Exfoliator</button>
-          </div>
-        </div>
-
-        <div class="filter-group">
-          <div class="filter-label">Price Range</div>
-          <div class="filter-chips" id="filter-price">
+          <h3>Price</h3>
+          <div class="chip-row">
             <button class="chip" data-filter="price" data-value="budget" onclick="toggleFilter(this)">Under $20</button>
-            <button class="chip" data-filter="price" data-value="mid" onclick="toggleFilter(this)">$20–$60</button>
-            <button class="chip" data-filter="price" data-value="luxury" onclick="toggleFilter(this)">$60+</button>
+            <button class="chip" data-filter="price" data-value="mid" onclick="toggleFilter(this)">$20 to $60</button>
+            <button class="chip" data-filter="price" data-value="luxury" onclick="toggleFilter(this)">Over $60</button>
           </div>
         </div>
-
         <div class="filter-group">
-          <div class="filter-label">Concern</div>
-          <div class="filter-chips" id="filter-concern">
-            <button class="chip" data-filter="concern" data-value="acne" onclick="toggleFilter(this)">Acne</button>
-            <button class="chip" data-filter="concern" data-value="aging" onclick="toggleFilter(this)">Aging</button>
-            <button class="chip" data-filter="concern" data-value="hyperpigmentation" onclick="toggleFilter(this)">Dark Spots</button>
+          <h3>Concern</h3>
+          <div class="chip-row">
+            <button class="chip" data-filter="concern" data-value="acne" onclick="toggleFilter(this)">Breakouts</button>
+            <button class="chip" data-filter="concern" data-value="aging" onclick="toggleFilter(this)">Fine lines</button>
+            <button class="chip" data-filter="concern" data-value="hyperpigmentation" onclick="toggleFilter(this)">Dark spots</button>
             <button class="chip" data-filter="concern" data-value="dryness" onclick="toggleFilter(this)">Dryness</button>
             <button class="chip" data-filter="concern" data-value="redness" onclick="toggleFilter(this)">Redness</button>
-            <button class="chip" data-filter="concern" data-value="pores" onclick="toggleFilter(this)">Pores</button>
+            <button class="chip" data-filter="concern" data-value="pores" onclick="toggleFilter(this)">Large pores</button>
             <button class="chip" data-filter="concern" data-value="dullness" onclick="toggleFilter(this)">Dullness</button>
           </div>
         </div>
-
         <div class="filter-group">
-          <div class="filter-label">Preferences</div>
-          <div class="filter-chips" id="filter-pref">
-            <button class="chip" data-filter="pref" data-value="fragrance_free" onclick="toggleFilter(this)">Fragrance-Free</button>
-            <button class="chip" data-filter="pref" data-value="alcohol_free" onclick="toggleFilter(this)">Alcohol-Free</button>
+          <h3>Leave out</h3>
+          <div class="chip-row">
+            <button class="chip" data-filter="pref" data-value="fragrance_free" onclick="toggleFilter(this)">Fragrance</button>
+            <button class="chip" data-filter="pref" data-value="alcohol_free" onclick="toggleFilter(this)">Drying alcohol</button>
           </div>
         </div>
+        <button class="link" onclick="clearFilters()">Clear filters</button>
       </aside>
 
-      <!-- Product grid -->
       <div class="catalog-main">
         <div class="catalog-toolbar">
-          <span class="results-count" id="resultsCount">60 products</span>
-          <div class="sort-wrap">
-            <label for="sortSelect">Sort by</label>
+          <span id="resultsCount"></span>
+          <label class="sort">Sort
             <select id="sortSelect" onchange="applyCatalogFilters()">
               <option value="default">Recommended</option>
-              <option value="price-asc">Price: Low to High</option>
-              <option value="price-desc">Price: High to Low</option>
-              <option value="name">Name A–Z</option>
+              <option value="price-asc">Price, low to high</option>
+              <option value="price-desc">Price, high to low</option>
+              <option value="name">Name, A to Z</option>
             </select>
-          </div>
+          </label>
         </div>
         <div class="catalog-grid" id="catalog-grid"></div>
       </div>
@@ -473,72 +376,12 @@
   </div>
 </section>
 
-<!-- ══════════════════════════════════════
-     CART SIDEBAR
-══════════════════════════════════════ -->
+</main>
 
-
-<!-- ══════════════════════════════════════
-     ACCOUNT MODAL
-══════════════════════════════════════ -->
-<div class="modal-overlay hidden" id="accountOverlay" onclick="closeAccountModal()">
-  <div class="modal" onclick="event.stopPropagation()">
-    <button class="modal-close" onclick="closeAccountModal()">✕</button>
-    <div class="modal-icon">✦</div>
-    <h2 class="modal-title">Create your free account</h2>
-    <p class="modal-sub">Save your routine, track your skin journey, and unlock deeper personalization.</p>
-    <div class="form-group" style="margin-bottom:14px">
-      <label>Email address</label>
-      <input type="email" id="account-email" placeholder="you@example.com" />
-    </div>
-    <div class="form-row two-col" style="margin-bottom:14px">
-      <div class="form-group">
-        <label>First name</label>
-        <input type="text" id="account-first" placeholder="Jane" />
-      </div>
-      <div class="form-group">
-        <label>Last name</label>
-        <input type="text" id="account-last" placeholder="Doe" />
-      </div>
-    </div>
-    <button class="btn-primary btn-full" onclick="createAccount()">Create Free Account</button>
-    <p class="modal-terms">Free forever · No credit card · Unsubscribe anytime</p>
-
-    <!-- Optional intake -->
-    <div class="intake-optional hidden" id="intakeOptional">
-      <div class="intake-divider"><span>Optional — Skip anytime</span></div>
-      <h3 class="intake-title">Tell us more about your skin</h3>
-      <p class="intake-desc">These questions are <strong>completely optional</strong> and non-intrusive. In a future update they'll help narrow results beyond what the quiz can capture — think climate, lifestyle, skin history. You can skip this entirely and still get great recommendations.</p>
-      <div class="form-group" style="margin-bottom:12px">
-        <label>What's your climate like? <span class="optional-tag">optional</span></label>
-        <select id="intake-climate">
-          <option value="">Skip this question</option>
-          <option>Humid</option>
-          <option>Dry</option>
-          <option>Cold</option>
-          <option>Hot & sunny</option>
-          <option>Temperate / mixed</option>
-        </select>
-      </div>
-      <div class="form-group" style="margin-bottom:12px">
-        <label>Anything else about your skin history? <span class="optional-tag">optional</span></label>
-        <textarea id="intake-essay" placeholder="e.g. I had cystic acne in my 20s and my skin is now calmer but prone to dryness in winter…" rows="3"></textarea>
-      </div>
-      <div class="intake-actions">
-        <button class="btn-link" onclick="closeAccountModal()">Skip for now</button>
-        <button class="btn-primary btn-sm" onclick="saveIntake()">Save Profile</button>
-      </div>
-    </div>
-  </div>
+<div class="loading hidden" id="loading" role="status" aria-live="polite">
+  <div class="loading-inner"><span class="spinner" aria-hidden="true"></span><p id="loading-text">Matching products to your skin</p></div>
 </div>
-
-<!-- LOADING -->
-<div id="loading-overlay" class="loading-overlay hidden">
-  <div class="loading-card">
-    <div class="loading-spinner"></div>
-    <p class="loading-text" id="loading-text">Analyzing your skin profile…</p>
-  </div>
-</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script src="/static/js/app.js"></script>
 </body>
