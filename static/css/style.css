@@ -1207,3 +1207,65 @@ html.rv-on .rv.in { animation-fill-mode: backwards; }
   filter: brightness(1.08);
 }
 .logo:active .logo-mark { transform: rotate(20deg) scale(1.35); }
+
+/* ── Products page: filters as a row of dropdowns, no sidebar scrolling ── */
+.catalog-layout { display: block; }
+.catalog-search { margin-bottom: .9rem; }
+.filter-bar { position: static; display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; margin-bottom: 1.1rem; }
+.fdrop { position: relative; }
+.fdrop > summary { list-style: none; cursor: pointer; display: inline-flex; align-items: center; gap: .45rem; padding: .55rem .95rem .55rem 1.05rem;
+  border-radius: 999px; background: rgba(255, 255, 255, .9); box-shadow: 0 0 0 1px #8A93AC inset; color: var(--frost-ink); font-size: .92rem; font-weight: 500; user-select: none; }
+.fdrop > summary::-webkit-details-marker { display: none; }
+.fdrop > summary::after { content: ''; width: 7px; height: 7px; border-right: 1.8px solid currentColor; border-bottom: 1.8px solid currentColor;
+  transform: translateY(-2px) rotate(45deg); transition: transform .2s; margin-left: .1rem; }
+.fdrop[open] > summary::after { transform: translateY(1px) rotate(-135deg); }
+.fdrop > summary:hover { box-shadow: 0 0 0 1.5px var(--frost-text) inset; }
+.fdrop.has-picks > summary { background: #EEF1FD; box-shadow: 0 0 0 1.5px var(--frost-text) inset; color: var(--frost-text); }
+.fcount { min-width: 1.25rem; height: 1.25rem; border-radius: 999px; background: var(--frost-blue); color: #fff; font-size: .72rem; display: none; place-items: center; padding: 0 .3rem; font-weight: 600; }
+.fdrop.has-picks .fcount { display: inline-grid; }
+.fpanel { position: absolute; z-index: 40; top: calc(100% + 8px); left: 0; width: max-content; max-width: min(380px, 86vw);
+  display: flex; flex-wrap: wrap; gap: .45rem; padding: .85rem; border-radius: 18px; background: #fff;
+  border: 1px solid rgba(15, 27, 61, .1); box-shadow: 0 24px 48px -22px rgba(40, 50, 120, .4); animation: fpop .18s ease-out; }
+@keyframes fpop { from { opacity: 0; translate: 0 -6px; } to { opacity: 1; translate: 0 0; } }
+.fclear { margin-left: .25rem; font-size: .9rem; color: var(--frost-text); }
+.catalog-grid { grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); }
+@media (max-width: 960px) { .filters { position: static; } }
+@media (max-width: 520px) { .fdrop { position: static; } .filter-bar { position: relative; } .fpanel { left: 0; right: 0; max-width: none; width: auto; } }
+@media (prefers-reduced-motion: reduce) { .fpanel { animation: none; } }
+
+/* Sort: our own chevron, sitting close to the text */
+.sort select { -webkit-appearance: none; appearance: none; padding: .5rem 2.3rem .5rem 1.05rem; border-radius: 999px; cursor: pointer;
+  background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%230F1B3D' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right .95rem center;
+  box-shadow: 0 0 0 1px #8A93AC inset; border: 0; color: var(--frost-ink); font-size: .92rem; }
+.sort select:focus-visible { outline: 2px solid var(--frost-text); outline-offset: 2px; }
+
+/* Shop links: exact retailer page first, Amazon search as a quiet second option */
+.shop-links { display: inline-flex; flex-direction: column; align-items: flex-end; gap: .3rem; }
+.shop-alt { font-size: .78rem; color: var(--frost-text); text-underline-offset: 2px; }
+.product-action .shop-links { align-items: flex-end; }
+.filter-bar { top: auto; }
+
+/* ── Products: one "Filters" button opens a panel in the page; each group expands inside it ── */
+.filter-top { display: flex; align-items: center; gap: .75rem; margin-bottom: .9rem; }
+.filter-toggle { display: inline-flex; align-items: center; gap: .5rem; padding: .6rem 1.1rem; border-radius: 999px; background: #fff;
+  box-shadow: 0 0 0 1px #8A93AC inset; color: var(--frost-ink); font-weight: 500; font-size: .95rem; }
+.filter-toggle svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; }
+.filter-toggle:hover, .filter-toggle.open { box-shadow: 0 0 0 1.5px var(--frost-text) inset; color: var(--frost-text); }
+.filter-toggle.has-picks { background: #EEF1FD; box-shadow: 0 0 0 1.5px var(--frost-text) inset; color: var(--frost-text); }
+.fcount-all { min-width: 1.3rem; height: 1.3rem; border-radius: 999px; background: var(--frost-blue); color: #fff; font-size: .74rem; display: none; place-items: center; padding: 0 .3rem; font-weight: 600; }
+.filter-toggle.has-picks .fcount-all { display: inline-grid; }
+.filter-panel { position: static; display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 0 1.5rem; margin-bottom: 1.2rem;
+  padding: .4rem 1.25rem 1rem; border-radius: 20px; background: rgba(255, 255, 255, .9); border: 1px solid rgba(15, 27, 61, .08);
+  box-shadow: 0 16px 36px -26px rgba(40, 50, 120, .35); animation: fpop .2s ease-out; }
+.filter-panel[hidden] { display: none; }
+.filter-panel .fdrop { position: static; border-bottom: 1px solid rgba(15, 27, 61, .08); }
+.filter-panel .fdrop > summary { display: flex; width: 100%; justify-content: space-between; padding: .85rem .1rem; border-radius: 0; background: none; box-shadow: none; }
+.filter-panel .fdrop > summary span { margin-right: auto; }
+.filter-panel .fdrop > summary:hover { box-shadow: none; color: var(--frost-text); }
+.filter-panel .fdrop.has-picks > summary { background: none; box-shadow: none; color: var(--frost-text); }
+.filter-panel .fpanel { position: static; width: auto; max-width: none; padding: 0 0 .9rem; border: 0; box-shadow: none; background: none; animation: fpop .18s ease-out; }
+.fp-foot { grid-column: 1 / -1; display: flex; justify-content: flex-end; padding-top: .9rem; }
+.shop-note { font-size: .82rem; color: var(--frost-soft); margin: -.4rem 0 1rem; max-width: 80ch; }
+.results-note { margin: 1.5rem 0 .5rem; }
+.filter-panel { grid-template-columns: 1fr; align-items: start; max-width: 720px; padding: .2rem 1.25rem .9rem; }
+.filter-panel .fdrop:last-of-type { border-bottom: 0; }

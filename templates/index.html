@@ -225,6 +225,7 @@
       <p id="star-label" class="star-label">1 is not at all, 5 is very confident.</p>
     </div>
 
+    <p class="shop-note results-note">"View at Sephora" opens the exact product page. Amazon doesn't let other sites link straight to its listings, so "Find it on Amazon" opens an Amazon search for that product instead.</p>
     <div class="results-foot">
       <button class="btn btn-ghost" onclick="restartQuiz()">Retake the quiz</button>
       <button class="btn btn-ghost" onclick="showSection('checker')">Check other products</button>
@@ -291,10 +292,21 @@
     </div>
 
     <div class="catalog-layout">
-      <aside class="filters" aria-label="Filters">
-        <div class="filter-group">
-          <h3>Step</h3>
-          <div class="chip-row">
+      
+
+      <div class="catalog-main">
+        <div class="search catalog-search">
+          <label for="catalog-search" class="visually-hidden">Search products</label>
+          <input id="catalog-search" type="search" placeholder="Search by product or brand" autocomplete="off" oninput="catalogSearch()" />
+        </div>
+        <div class="filter-top">
+          <button class="filter-toggle" id="filter-toggle" aria-expanded="false" aria-controls="filter-panel" onclick="toggleFilterPanel()">
+            <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 5h14M6 10h8M9 15h2"/></svg><span>Filters</span><b class="fcount-all" aria-hidden="true"></b>
+          </button>
+          <button class="link fclear" onclick="clearFilters()" hidden>Clear filters</button>
+        </div>
+        <div class="filters filter-panel" id="filter-panel" role="group" aria-label="Filters" hidden>
+          <details class="filter-group fdrop"><summary><span>Step</span><b class="fcount" aria-hidden="true"></b></summary><div class="chip-row fpanel">
             <button class="chip" data-filter="type" data-value="Cleanser" onclick="toggleFilter(this)">Cleanser</button>
             <button class="chip" data-filter="type" data-value="Toner" onclick="toggleFilter(this)">Toner</button>
             <button class="chip" data-filter="type" data-value="Serum" onclick="toggleFilter(this)">Serum</button>
@@ -304,29 +316,20 @@
             <button class="chip" data-filter="type" data-value="Mask" onclick="toggleFilter(this)">Mask</button>
             <button class="chip" data-filter="type" data-value="Exfoliator" onclick="toggleFilter(this)">Exfoliator</button>
             <button class="chip" data-filter="type" data-value="Oil" onclick="toggleFilter(this)">Oil</button>
-          </div>
-        </div>
-        <div class="filter-group">
-          <h3>Skin type</h3>
-          <div class="chip-row">
+          </div></details>
+        <details class="filter-group fdrop"><summary><span>Skin type</span><b class="fcount" aria-hidden="true"></b></summary><div class="chip-row fpanel">
             <button class="chip" data-filter="skin" data-value="dry" onclick="toggleFilter(this)">Dry</button>
             <button class="chip" data-filter="skin" data-value="oily" onclick="toggleFilter(this)">Oily</button>
             <button class="chip" data-filter="skin" data-value="combination" onclick="toggleFilter(this)">Combination</button>
             <button class="chip" data-filter="skin" data-value="normal" onclick="toggleFilter(this)">Normal</button>
             <button class="chip" data-filter="skin" data-value="sensitive" onclick="toggleFilter(this)">Sensitive</button>
-          </div>
-        </div>
-        <div class="filter-group">
-          <h3>Price</h3>
-          <div class="chip-row">
+          </div></details>
+        <details class="filter-group fdrop"><summary><span>Price</span><b class="fcount" aria-hidden="true"></b></summary><div class="chip-row fpanel">
             <button class="chip" data-filter="price" data-value="budget" onclick="toggleFilter(this)">Under $20</button>
             <button class="chip" data-filter="price" data-value="mid" onclick="toggleFilter(this)">$20 to $60</button>
             <button class="chip" data-filter="price" data-value="luxury" onclick="toggleFilter(this)">Over $60</button>
-          </div>
-        </div>
-        <div class="filter-group">
-          <h3>Concern</h3>
-          <div class="chip-row">
+          </div></details>
+        <details class="filter-group fdrop"><summary><span>Concern</span><b class="fcount" aria-hidden="true"></b></summary><div class="chip-row fpanel">
             <button class="chip" data-filter="concern" data-value="acne" onclick="toggleFilter(this)">Breakouts</button>
             <button class="chip" data-filter="concern" data-value="aging" onclick="toggleFilter(this)">Fine lines</button>
             <button class="chip" data-filter="concern" data-value="hyperpigmentation" onclick="toggleFilter(this)">Dark spots</button>
@@ -334,22 +337,12 @@
             <button class="chip" data-filter="concern" data-value="redness" onclick="toggleFilter(this)">Redness</button>
             <button class="chip" data-filter="concern" data-value="pores" onclick="toggleFilter(this)">Large pores</button>
             <button class="chip" data-filter="concern" data-value="dullness" onclick="toggleFilter(this)">Dullness</button>
-          </div>
-        </div>
-        <div class="filter-group">
-          <h3>Leave out</h3>
-          <div class="chip-row">
+          </div></details>
+        <details class="filter-group fdrop"><summary><span>Leave out</span><b class="fcount" aria-hidden="true"></b></summary><div class="chip-row fpanel">
             <button class="chip" data-filter="pref" data-value="fragrance_free" onclick="toggleFilter(this)">Fragrance</button>
             <button class="chip" data-filter="pref" data-value="alcohol_free" onclick="toggleFilter(this)">Drying alcohol</button>
-          </div>
-        </div>
-        <button class="link" onclick="clearFilters()">Clear filters</button>
-      </aside>
-
-      <div class="catalog-main">
-        <div class="search catalog-search">
-          <label for="catalog-search" class="visually-hidden">Search products</label>
-          <input id="catalog-search" type="search" placeholder="Search by product or brand" autocomplete="off" oninput="catalogSearch()" />
+          </div></details>
+          <div class="fp-foot"><button class="btn btn-small" onclick="toggleFilterPanel(false)">Show products</button></div>
         </div>
         <div class="catalog-toolbar">
           <span id="resultsCount"></span>
@@ -363,6 +356,7 @@
             </select>
           </label>
         </div>
+        <p class="shop-note">"View at Sephora" opens the exact product page. Amazon doesn't let other sites link straight to its listings, so "Find it on Amazon" opens an Amazon search for that product instead.</p>
         <div class="catalog-grid" id="catalog-grid"></div>
         <button class="btn btn-ghost catalog-more" id="catalog-more" onclick="showMoreProducts()" hidden>Show more</button>
       </div>

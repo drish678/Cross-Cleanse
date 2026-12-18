@@ -158,6 +158,7 @@ def main(src):
             price = float(r['price_usd'] or 0)
             rows.append({
                 'id': 20000 + i,
+                'sephora_id': r['product_id'].strip(),
                 'name': r['product_name'].strip(),
                 'brand': r['brand_name'].strip(),
                 'type': ptype, 'step': step,

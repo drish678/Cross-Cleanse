@@ -2,6 +2,7 @@ from flask import Flask, render_template, request, jsonify
 import json
 import numpy as np
 import os
+import re
 import datetime
 from urllib.parse import quote_plus
 
@@ -71,18 +72,25 @@ def load_products():
     for p in products:
         clean_active_tags(p)
         p.setdefault('strong_actives', bool(strong & {i.lower() for i in p.get('ingredients', [])}))
-        p['shop_url'], p['shop_label'] = shop_link(p)
+        p['shop_url'], p['shop_label'], p['amazon_url'] = shop_link(p)
     return products
 
 
 def shop_link(p):
     """Where to send people to buy a product. Cross Cleanse doesn't sell anything.
-    Usability testing (round 1) showed search pages on Google or Soko Glam felt
-    untrustworthy and 2 of 3 testers asked for Amazon, so every product links to
-    an Amazon search for its exact brand and name. No affiliate tag is used."""
+
+    Products from the Sephora dataset link to their exact Sephora page (the dataset
+    includes Sephora's product id, and sephora.com/product/<id> opens that product).
+    Amazon gives out exact product ids only through its affiliate API, so every
+    product also gets an Amazon search for its exact brand and name, which testers
+    asked for in usability round 1. No affiliate tag is used."""
     name, brand = p.get('name', ''), p.get('brand', '')
     query = name if name.lower().startswith(brand.lower()) else f"{brand} {name}".strip()
-    return 'https://www.amazon.com/s?k=' + quote_plus(query), 'Search on Amazon'
+    amazon = 'https://www.amazon.com/s?k=' + quote_plus(query)
+    pid = p.get('sephora_id')
+    if pid:
+        return f'https://www.sephora.com/product/{pid}', 'View at Sephora', amazon
+    return amazon, 'Search on Amazon', None
 
 
 # Active ingredients that the conflict rules depend on. The Kaggle catalog's
@@ -130,7 +138,7 @@ import routine_check
 _seph_path = os.path.join(os.path.dirname(__file__), 'data', 'sephora_products.json')
 SEPHORA = json.load(open(_seph_path)) if os.path.exists(_seph_path) else []
 for _p in SEPHORA:
-    _p['shop_url'], _p['shop_label'] = shop_link(_p)
+    _p['shop_url'], _p['shop_label'], _p['amazon_url'] = shop_link(_p)
 _seen = {(p['brand'].lower(), p['name'].lower()) for p in PRODUCTS}
 SEPHORA = [p for p in SEPHORA if (p['brand'].lower(), p['name'].lower()) not in _seen]
 LOOKUP = {p['id']: p for p in PRODUCTS + SEPHORA}
@@ -637,7 +645,7 @@ def _compress(resp):
 def get_products():
     """Light product list for the Products page (no full ingredient lists)."""
     keep = ('id', 'name', 'brand', 'type', 'price', 'price_tier', 'skin_types', 'concerns',
-            'fragrance_free', 'alcohol_free', 'rating', 'reviews', 'review_count', 'shop_url', 'shop_label')
+            'fragrance_free', 'alcohol_free', 'rating', 'reviews', 'review_count', 'shop_url', 'shop_label', 'amazon_url')
     return jsonify([{k: p[k] for k in keep if k in p} for p in PRODUCTS])
 
 

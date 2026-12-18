@@ -255,8 +255,11 @@ function rateStar(n) {
 // Cross Cleanse doesn't sell products: each product links to an Amazon search for it.
 function shopLink(p) {
   if (!p.shop_url) return '';
-  return `<a class="shop-link" href="${esc(p.shop_url)}" target="_blank" rel="noopener noreferrer"
-            onclick="track('product_click', ${Number(p.id)})">${esc(p.shop_label || 'Shop')}<span class="visually-hidden"> (opens in a new tab)</span></a>`;
+  const main = `<a class="shop-link" href="${esc(p.shop_url)}" target="_blank" rel="noopener noreferrer"
+            onclick="track('product_click', ${Number(p.id)})">${esc(p.shop_label || 'Shop')}<span class="visually-hidden"> for ${esc(p.name)} (opens in a new tab)</span></a>`;
+  const alt = p.amazon_url ? `<a class="shop-alt" href="${esc(p.amazon_url)}" target="_blank" rel="noopener noreferrer"
+            onclick="track('product_click', ${Number(p.id)})">or find it on Amazon<span class="visually-hidden"> (opens in a new tab)</span></a>` : '';
+  return `<span class="shop-links">${main}${alt}</span>`;
 }
 
 // Drawn product shapes in brand colors (no real product photos)
@@ -448,17 +451,42 @@ function toggleFilter(el) {
   if (i >= 0) list.splice(i, 1); else list.push(value);
   el.classList.toggle('selected', i < 0);
   el.setAttribute('aria-pressed', i < 0);
+  updateFilterCounts();
   applyCatalogFilters();
+}
+// Show how many options are picked on each dropdown, and the Clear button when any are
+function updateFilterCounts() {
+  let total = 0;
+  document.querySelectorAll('.fdrop').forEach(d => {
+    const n = d.querySelectorAll('.chip.selected').length; total += n;
+    d.querySelector('.fcount').textContent = n ? n : '';
+    d.classList.toggle('has-picks', n > 0);
+    d.querySelector('summary').setAttribute('aria-label', d.querySelector('summary span').textContent + (n ? `, ${n} selected` : ''));
+  });
+  const clear = document.querySelector('.fclear'); if (clear) clear.hidden = total === 0;
+  const all = document.querySelector('.fcount-all'); if (all) { all.textContent = total || ''; all.parentElement.classList.toggle('has-picks', total > 0); }
+  const btn = document.getElementById('filter-toggle'); if (btn) btn.setAttribute('aria-label', 'Filters' + (total ? `, ${total} selected` : ''));
+}
+// Filters open as a panel in the page (it pushes the products down instead of covering them)
+function toggleFilterPanel(force) {
+  const panel = document.getElementById('filter-panel'), btn = document.getElementById('filter-toggle');
+  const open = force === undefined ? panel.hidden : force;
+  panel.hidden = !open;
+  btn.setAttribute('aria-expanded', open);
+  btn.classList.toggle('open', open);
+  if (!open) btn.focus();
 }
 function clearFilters() {
   activeFilters = { skin: [], type: [], price: [], concern: [], pref: [] };
   document.querySelectorAll('.filters .chip').forEach(c => { c.classList.remove('selected'); c.setAttribute('aria-pressed', false); });
+  updateFilterCounts();
   applyCatalogFilters();
 }
 function browseType(type) {
   clearFilters();
   activeFilters.type = [type];
   document.querySelectorAll(`.filters [data-filter="type"][data-value="${type}"]`).forEach(c => c.classList.add('selected'));
+  updateFilterCounts();
   showSection('catalog');
 }
 
