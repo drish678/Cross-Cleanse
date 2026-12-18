@@ -87,3 +87,8 @@ sql/                    SQL queries for product metrics
 
 ## Built with
 Python, Flask, pandas, NumPy, PostgreSQL, SQL, JavaScript, HTML/CSS, deployed on Render with Gunicorn.
+
+
+## Ingredients page
+
+`/api/ingredient-guide` counts how often common ingredients appear on the 1,733 full labels in the Sephora 2023 dataset (`ingredient_guide.py`). Active ingredients link to dermatologist-written or reviewed pages from the American Academy of Dermatology, DermNet and Cleveland Clinic. This is general information, not medical advice.

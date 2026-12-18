@@ -42,6 +42,7 @@ function showSection(name) {
   document.querySelectorAll('[data-nav]').forEach(b => b.classList.toggle('current', b.dataset.nav === name));
   window.scrollTo({ top: 0 });
   if (name === 'catalog') renderCatalog();
+  if (name === 'ingredients') renderIngredients();
   if (name === 'home') { initHeroTypewriter(); requestAnimationFrame(updateScroll); }
   
 }
@@ -460,6 +461,32 @@ function heroSearch(e) {
   showSection('catalog');
   const box = document.getElementById('catalog-search');
   if (box) { box.value = q; loadProducts().then(() => applyCatalogFilters()); }
+}
+
+// ── Ingredients page ──
+let ingredientGuide = null;
+async function renderIngredients() {
+  if (!ingredientGuide) {
+    try { ingredientGuide = await (await fetch('/api/ingredient-guide')).json(); } catch (e) { return; }
+  }
+  const g = ingredientGuide;
+  const ext = (href, label) => `<a href="${esc(href)}" target="_blank" rel="noopener noreferrer">${esc(label)}<span class="visually-hidden"> (opens in a new tab)</span> <span aria-hidden="true">&#8599;</span></a>`;
+  document.getElementById('ing-intro').textContent =
+    `We read the full ingredient labels of ${g.total.toLocaleString()} products. Here's what shows up most, what each ingredient is for, and where dermatologists explain more.`;
+  document.getElementById('ing-actives').innerHTML = g.actives.map(a => `
+    <article class="ing-card">
+      <h3>${esc(a.name)}</h3>
+      <p class="ing-pct"><strong>${a.pct}%</strong> of labels</p>
+      <p>${esc(a.what)}</p>
+      <p class="ing-src">Learn more: ${ext(a.link, a.source)}</p>
+    </article>`).join('');
+  document.getElementById('ing-common').innerHTML = g.common.map(c => `
+    <li>
+      <div class="ing-row-top"><span class="ing-name">${esc(c.name)}</span><span class="ing-role">${esc(c.role)}</span><span class="ing-num">${c.pct}%</span></div>
+      <div class="ing-bar" aria-hidden="true"><i style="width:${c.pct}%"></i></div>
+      <p>${esc(c.what)}${c.link ? ' ' + ext(c.link, c.source) : ''}</p>
+    </li>`).join('');
+  document.getElementById('ing-further').innerHTML = g.further.map(f => `<li>${ext(f.link, f.title)}<span class="ing-by">${esc(f.source)}</span></li>`).join('');
 }
 
 // ── Home page content from the data ──

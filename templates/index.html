@@ -23,6 +23,7 @@
     <nav class="nav-links" aria-label="Main">
       <button class="nav-link" data-nav="catalog" onclick="showSection('catalog')">Products</button>
       <button class="nav-link" data-nav="checker" onclick="showSection('checker')">Check my routine</button>
+      <button class="nav-link" data-nav="ingredients" onclick="showSection('ingredients')">Ingredients</button>
     </nav>
     <button class="btn btn-small nav-cta" onclick="showSection('quiz')">Take the quiz</button>
   </div>
@@ -56,7 +57,7 @@
           <img class="bub hb8" src="/static/img/bubble.webp" width="528" height="528" alt="" decoding="async" />
       </div>
       <div class="hero-text">
-        <h1 class="hero-title">A routine made for <em>your skin.</em><span class="caret" aria-hidden="true"></span></h1>
+        <h1 class="hero-title"><span class="ht-fixed">A routine made for</span> <span class="ht-typed"><em>your skin.</em><span class="caret" aria-hidden="true"></span></span></h1>
         <p class="hero-sub">Answer six short questions and get a routine that fits your skin, with every pick explained.</p>
         <form class="hero-search" role="search" onsubmit="heroSearch(event)">
           <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></svg>
@@ -72,7 +73,7 @@
     <div class="row" data-scroll>
       <div class="row-media media-sky"><img class="row-obj trio" src="/static/img/trio.webp" width="924" height="824" alt="" aria-hidden="true" loading="lazy" decoding="async" /></div>
       <div class="row-text">
-        <h2 class="h2"><button class="row-link" onclick="showSection('quiz')">Get matched faster.</button></h2>
+        <h2 class="h2"><button class="row-link" onclick="showSection('quiz')"><span class="row-num">1.</span> Get matched faster.</button></h2>
         <p>Six quick questions about your skin, budget and what you already use. Your starter routine comes first, the full one is a tap away.</p>
       </div>
     </div>
@@ -125,15 +126,15 @@
         </g>
       </svg></div>
       <div class="row-text">
-        <h2 class="h2"><button class="row-link" onclick="showSection('checker')">Check what you already use.</button></h2>
+        <h2 class="h2"><button class="row-link" onclick="showSection('checker')"><span class="row-num">2.</span> Check what you already use.</button></h2>
         <p>Add your products and we'll flag clashes, pore-clogging ingredients and anything that doesn't suit your skin.</p>
       </div>
     </div>
     <div class="row" data-scroll>
       <div class="row-media media-photo"><img src="/static/img/cream-streaks-1000.webp" srcset="/static/img/cream-streaks-1000.webp 1000w, /static/img/cream-streaks-2000.webp 2000w" sizes="(max-width: 960px) 100vw, 560px" width="1000" height="500" alt="" aria-hidden="true" loading="lazy" decoding="async" /></div>
       <div class="row-text">
-        <h2 class="h2"><button class="row-link" onclick="showSection('catalog')">Know what's inside.</button></h2>
-        <p>2,000+ products with prices, ratings and plain-language notes on what each ingredient does.</p>
+        <h2 class="h2"><button class="row-link" onclick="showSection('ingredients')"><span class="row-num">3.</span> Know what's inside.</button></h2>
+        <p>The ingredients that show up most on real labels, what each one does, and where dermatologists explain more.</p>
       </div>
     </div>
   </section>
@@ -149,6 +150,7 @@
       <nav class="sky-links" aria-label="Footer">
         <button class="link" onclick="showSection('catalog')">Products</button>
         <button class="link" onclick="showSection('checker')">Check my routine</button>
+        <button class="link" onclick="showSection('ingredients')">Ingredients</button>
       </nav>
     </div>
     <p class="sky-fine">Links go to Amazon search results. Recommendations are general skincare guidance, not medical advice; for ongoing skin problems, see a dermatologist. We collect anonymous usage stats only.</p>
@@ -427,13 +429,35 @@
     </div>
   </div>
 
-  <section class="band library" aria-labelledby="lib-title">
-    <div class="library-intro">
-      <h2 id="lib-title" class="h2">What the ingredients actually do</h2>
-      <p>Labels are full of names nobody explains. Here are the ones you'll see most in our routines.</p>
-    </div>
-    <dl class="library-list" id="library-list"></dl>
-  </section>
+  
+</section>
+
+<!-- ═══════════ INGREDIENTS ═══════════ -->
+<section id="section-ingredients" class="section">
+  <div class="ing">
+    <header class="ing-head">
+      <h1 class="h1">What's in your skincare</h1>
+      <p class="ing-intro" id="ing-intro">We read the full ingredient labels of every product in our catalog. Here's what shows up most, what each ingredient is for, and where dermatologists explain more.</p>
+    </header>
+
+    <section class="ing-block" aria-labelledby="ing-act-title">
+      <h2 id="ing-act-title" class="h2">Ingredients that do a job for your skin</h2>
+      <p class="ing-note">The ones to look for when you have a goal in mind. Each links to a page written or reviewed by dermatologists.</p>
+      <div class="ing-actives" id="ing-actives"></div>
+    </section>
+
+    <section class="ing-block" aria-labelledby="ing-common-title">
+      <h2 id="ing-common-title" class="h2">The most common ingredients on labels</h2>
+      <p class="ing-note">Most of a label is these everyday ingredients. They give a product its texture, keep it fresh and help skin hold water. A percentage means the ingredient appears somewhere on that share of labels, sometimes in tiny amounts.</p>
+      <ol class="ing-common" id="ing-common"></ol>
+    </section>
+
+    <section class="ing-block" aria-labelledby="ing-more-title">
+      <h2 id="ing-more-title" class="h2">Learn more from dermatologists</h2>
+      <ul class="ing-further" id="ing-further"></ul>
+      <p class="ing-fine">This page is general information, not medical advice. Before using a new product all over your face, dermatologists suggest testing it on a small patch of skin first. For ongoing skin problems, see a board-certified dermatologist.</p>
+    </section>
+  </div>
 </section>
 
 </main>

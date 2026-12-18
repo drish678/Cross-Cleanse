@@ -117,6 +117,8 @@ def clean_active_tags(p):
 
 
 PRODUCTS = load_products()
+import ingredient_guide
+INGREDIENT_GUIDE = ingredient_guide.build(PRODUCTS)
 
 # Products that can be looked up in the routine checker: the recommendation
 # catalog (key-ingredient tags only) plus the Sephora dataset (full ingredient lists).
@@ -598,6 +600,11 @@ def check_routine():
     result = routine_check.check_routine(items, CONFLICT_RULES, data.get('existing_actives', []), labels,
                                          data.get('skin_types', []), bool(data.get('breakout_prone')))
     return jsonify(result)
+
+
+@app.route('/api/ingredient-guide', methods=['GET'])
+def get_ingredient_guide():
+    return jsonify(INGREDIENT_GUIDE)
 
 
 @app.route('/api/ingredients', methods=['GET'])

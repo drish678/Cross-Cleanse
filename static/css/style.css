@@ -964,3 +964,50 @@ body::before { background: var(--pearl); }
     linear-gradient(90deg, #C9CCD6 0%, #DCDCE0 18%, #F1EDE7 38%, #F5F1EB 62%, #DCDCE0 82%, #C9CCD6 100%); }
 .mascot-glow { background: radial-gradient(circle at 50% 50%, rgba(255, 244, 222, .8), rgba(255, 234, 204, .38) 45%, rgba(255, 240, 220, 0) 70%); }
 .mascot-floor { background: radial-gradient(ellipse at center, rgba(240, 206, 164, .48), rgba(252, 232, 206, .28) 45%, rgba(255, 255, 255, 0) 72%); }
+
+/* ── Headline: fixed first line, typed word on its own line, so nothing below it moves ── */
+.hero-text { width: 100%; }
+.ht-fixed, .ht-typed { display: block; }
+.ht-typed { min-height: 1.1em; white-space: nowrap; }
+.hero-search { width: min(560px, 100%); margin: 0 auto; }
+
+/* ── Rows: numbered, and they rise into place as you scroll (Apple-style) ── */
+.row { --q: clamp(0, calc((var(--p, 1) - .06) * 3.4), 1); --q2: clamp(0, calc((var(--p, 1) - .12) * 3.4), 1); }
+.row-media { opacity: calc(.15 + .85 * var(--q)); transform: translateY(calc((1 - var(--q)) * 70px)) scale(calc(.9 + .1 * var(--q)));
+  will-change: transform, opacity; }
+.row-text { opacity: var(--q2); transform: translateY(calc((1 - var(--q2)) * 44px)); will-change: transform, opacity; }
+.row-num { color: #5B6377; font-weight: 400; margin-right: .1em; }
+.media-photo img { transform: scale(calc(1.18 - .18 * var(--q))); }
+@media (prefers-reduced-motion: reduce) { .row-media, .row-text { opacity: 1 !important; transform: none !important; } }
+
+/* ── Ingredients page ── */
+.ing { max-width: 1000px; margin: 0 auto; padding: clamp(2rem, 5vw, 3.5rem) var(--space) 4rem; }
+.ing-head .h1 { font-weight: 500; letter-spacing: -.03em; }
+.ing-intro { color: var(--ink-soft); max-width: 60ch; margin-top: .75rem; font-size: 1.05rem; }
+.ing-block { margin-top: clamp(2.5rem, 6vw, 4rem); }
+.ing-block .h2 { font-weight: 500; letter-spacing: -.02em; font-size: clamp(1.4rem, 2.4vw, 1.8rem); }
+.ing-note { color: var(--ink-soft); max-width: 64ch; margin: .5rem 0 1.5rem; font-size: .95rem; }
+.ing a { color: var(--navy); text-underline-offset: 3px; text-decoration-thickness: 1px; font-weight: 500; }
+.ing a:hover { text-decoration-thickness: 2px; }
+.ing-actives { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 1rem; }
+.ing-card { background: rgba(255, 255, 255, .78); border: 1px solid #fff; border-radius: 18px; padding: 1.2rem 1.3rem 1.1rem;
+  box-shadow: 0 1px 2px rgba(20, 33, 61, .04), 0 12px 28px -20px rgba(20, 33, 61, .3); }
+.ing-card h3 { font-size: 1.05rem; font-weight: 600; color: var(--head); }
+.ing-card p { font-size: .92rem; color: var(--ink-soft); margin-top: .45rem; }
+.ing-card .ing-pct { margin-top: .2rem; font-size: .85rem; }
+.ing-card .ing-pct strong { color: var(--navy); font-weight: 600; }
+.ing-card .ing-src { font-size: .85rem; margin-top: .8rem; }
+.ing-common { list-style: none; display: grid; grid-template-columns: 1fr 1fr; column-gap: 2.5rem; }
+.ing-common li { padding: .9rem 0; border-top: 1px solid rgba(20, 33, 61, .1); }
+.ing-row-top { display: flex; align-items: baseline; gap: .6rem; }
+.ing-name { font-weight: 600; color: var(--head); }
+.ing-role { font-size: .75rem; color: #3A4358; background: #EFEBF7; border-radius: 999px; padding: .1rem .55rem; }
+.ing-num { margin-left: auto; font-variant-numeric: tabular-nums; color: var(--head); font-weight: 600; }
+.ing-bar { height: 5px; border-radius: 999px; background: #E7E3DD; margin: .45rem 0 .5rem; overflow: hidden; }
+.ing-bar i { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #BCD3F7, #D4C4F4, #F5C6DC); }
+.ing-common p { font-size: .9rem; color: var(--ink-soft); }
+.ing-further { list-style: none; display: grid; gap: .6rem; }
+.ing-further li { display: flex; flex-wrap: wrap; align-items: baseline; gap: .4rem .75rem; padding: .85rem 1.1rem; border-radius: 14px; background: rgba(255, 255, 255, .7); border: 1px solid #fff; }
+.ing-by { font-size: .82rem; color: var(--ink-soft); }
+.ing-fine { font-size: .85rem; color: var(--ink-soft); margin-top: 1.5rem; max-width: 70ch; }
+@media (max-width: 760px) { .ing-common { grid-template-columns: 1fr; } }
