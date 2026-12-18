@@ -1176,3 +1176,8 @@ body::before { background: #F8F9FD; }
     linear-gradient(180deg, #EEF3FD 0%, #F3F2FB 70%, #F8F9FD 100%); }
 .mascot-glow { background: radial-gradient(circle at 50% 48%, rgba(255, 255, 255, .9), rgba(236, 226, 246, .45) 42%, rgba(214, 226, 255, 0) 70%); }
 @media (prefers-reduced-motion: reduce) { .mascot, .mascot-floor { animation: none; } }
+
+/* Lighter type: headings and logo back to a softer weight */
+.hero-title { font-weight: 500; letter-spacing: -.035em; line-height: 1.05; }
+.sc-title, .ff-title { font-weight: 500; letter-spacing: -.03em; }
+.logo, .sky-brand { font-weight: 500; letter-spacing: -.03em; font-size: 1.35rem; }
