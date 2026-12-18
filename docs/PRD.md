@@ -136,6 +136,7 @@ Baselines don't exist yet; R2 (tracking) must ship first. Targets will be set on
 | M5 | R6–R10; usability tests with 5 people; measure against baseline (case study Step 4) |
 
 ## Changelog
+- **v1.2 (Dec 2026):** Catalog grown from 292 to 2,025 recommendable products by importing 1,733 Sephora products with full ingredient lists, ratings and reviews (R10 data quality). Ratings act as a tie-breaker in recommendations (fit to skin type and concerns always comes first); poorly reviewed products are penalized; strong actives rank lower for beginners. Products page gets search, rating sort and batched loading. Tracking endpoint hardened against spam.
 - **v1.1 (Dec 2026):** Usability round 1 (3 people): retinol conflict task completed easily by 0 of 3, confidence 3.3/5, Shop links distrusted by 2 of 3, 6-step routine too long. Shipped M3 in response: plain-language "why" text covering every concern plus an ingredient glossary, concern-coverage note, clearer conflict cards, standalone conflict checker, starter vs. full routine A/B test, products that duplicate or clash with current actives scored down, Amazon search links, unsupported active-ingredient tags removed, two quiz bugs and the typewriter bug fixed, full visual redesign.
 
 ### A/B test plan (starter vs. full routine)

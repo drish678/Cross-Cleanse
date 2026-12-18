@@ -36,6 +36,7 @@ function track(event, value) {
 
 // ── Navigation ──
 function showSection(name) {
+  document.body.dataset.page = name;
   if (name === 'quiz') track('quiz_start');
   document.querySelectorAll('.section').forEach(s => s.classList.toggle('active', s.id === 'section-' + name));
   document.querySelectorAll('[data-nav]').forEach(b => b.classList.toggle('current', b.dataset.nav === name));
@@ -210,6 +211,7 @@ function productCard(p, badge, stepLabel, extra = '') {
       <div class="product-body">
         <h3 class="product-name">${esc(p.name)}</h3>
         <p class="product-brand">${esc(p.brand)}, $${Number(p.price).toFixed(2)}</p>
+        ${p.rating ? `<p class="product-rating">${Number(p.rating).toFixed(1)} out of 5 from ${Number(p.reviews || 0).toLocaleString()} Sephora reviews</p>` : ''}
         <p class="product-why">${esc(p.why || '')}</p>
         ${notes ? `<details class="product-notes"><summary>What's in it</summary><ul>${notes}</ul></details>` : ''}
         ${extra}
@@ -383,33 +385,52 @@ async function loadProducts() {
 }
 async function renderCatalog() { await loadProducts(); applyCatalogFilters(); }
 
-function applyCatalogFilters() {
+let catalogLimit = 48;
+function applyCatalogFilters(resetLimit = true) {
+  if (resetLimit) catalogLimit = 48;
   const sort = document.getElementById('sortSelect')?.value || 'default';
+  const q = (document.getElementById('catalog-search')?.value || '').trim().toLowerCase();
   let products = [...allProducts];
   const f = activeFilters;
+  if (q) products = products.filter(p => (p.brand + ' ' + p.name).toLowerCase().includes(q));
   if (f.skin.length) products = products.filter(p => f.skin.some(s => p.skin_types.includes(s) || p.skin_types.includes('all')));
   if (f.type.length) products = products.filter(p => f.type.includes(p.type));
   if (f.price.length) products = products.filter(p => f.price.includes(p.price_tier));
   if (f.concern.length) products = products.filter(p => f.concern.some(c => p.concerns.includes(c)));
   if (f.pref.includes('fragrance_free')) products = products.filter(p => p.fragrance_free);
   if (f.pref.includes('alcohol_free')) products = products.filter(p => p.alcohol_free);
+  const popularity = p => (p.rating || 4) * Math.log10(10 + (p.reviews || 0));
   if (sort === 'price-asc') products.sort((a, b) => a.price - b.price);
   else if (sort === 'price-desc') products.sort((a, b) => b.price - a.price);
   else if (sort === 'name') products.sort((a, b) => a.name.localeCompare(b.name));
+  else if (sort === 'rating') products.sort((a, b) => (b.rating || 0) - (a.rating || 0) || (b.reviews || 0) - (a.reviews || 0));
+  else products.sort((a, b) => popularity(b) - popularity(a));
 
-  document.getElementById('resultsCount').textContent = `${products.length} product${products.length !== 1 ? 's' : ''}`;
+  const shown = products.slice(0, catalogLimit);
+  document.getElementById('resultsCount').textContent =
+    `${products.length.toLocaleString()} product${products.length !== 1 ? 's' : ''}`;
+  const reviewLine = p => p.rating
+    ? `<p class="card-reviews">${Number(p.rating).toFixed(1)} out of 5 from ${Number(p.reviews || 0).toLocaleString()} Sephora reviews</p>`
+    : (p.review_count > 0 ? `<p class="card-reviews">${Number(p.review_count).toLocaleString()} reviews at Soko Glam</p>` : '');
   document.getElementById('catalog-grid').innerHTML = products.length === 0
     ? '<p class="empty">No products match all of these filters. <button class="link" onclick="clearFilters()">Clear filters</button></p>'
-    : products.map(p => `
+    : shown.map(p => `
       <article class="card">
         <div class="card-thumb">${productIcon(p.type)}</div>
         <p class="card-type">${esc(TYPE_LABELS[p.type] || p.type).replace(/s$/, '')}</p>
         <h3 class="card-name">${esc(p.name)}</h3>
         <p class="card-brand">${esc(p.brand)}</p>
-        ${p.review_count > 0 ? `<p class="card-reviews">${Number(p.review_count).toLocaleString()} reviews at Soko Glam</p>` : ''}
+        ${reviewLine(p)}
         <div class="card-foot"><span class="card-price">$${Number(p.price).toFixed(2)}</span>${shopLink(p)}</div>
       </article>`).join('');
+  const more = document.getElementById('catalog-more');
+  more.hidden = products.length <= catalogLimit;
+  more.textContent = `Show more (${(products.length - catalogLimit).toLocaleString()} left)`;
 }
+function showMoreProducts() { catalogLimit += 48; applyCatalogFilters(false); }
+
+let catalogSearchTimer;
+function catalogSearch() { clearTimeout(catalogSearchTimer); catalogSearchTimer = setTimeout(() => applyCatalogFilters(), 150); }
 
 function toggleFilter(el) {
   const { filter, value } = el.dataset;
@@ -432,12 +453,22 @@ function browseType(type) {
   showSection('catalog');
 }
 
+// Hero search: jump to the products page with the query filled in
+function heroSearch(e) {
+  e.preventDefault();
+  const q = document.getElementById('hero-q').value.trim();
+  showSection('catalog');
+  const box = document.getElementById('catalog-search');
+  if (box) { box.value = q; loadProducts().then(() => applyCatalogFilters()); }
+}
+
 // ── Home page content from the data ──
 async function renderHome() {
   await loadProducts();
   const counts = {};
   allProducts.forEach(p => { counts[p.type] = (counts[p.type] || 0) + 1; });
-  document.getElementById('category-row').innerHTML = ['Cleanser', 'Toner', 'Serum', 'Moisturiser', 'SPF', 'Mask']
+  const row = document.getElementById('category-row');
+  if (row) row.innerHTML = ['Cleanser', 'Toner', 'Serum', 'Moisturiser', 'SPF', 'Mask']
     .map(t => `<button class="category" onclick="browseType('${t}')">
         <span class="category-arch">${productIcon(t)}</span>
         <span class="category-name">${TYPE_LABELS[t]}</span>
@@ -546,6 +577,7 @@ function initMotion() {
 
 // ── Init ──
 document.addEventListener('DOMContentLoaded', () => {
+  document.body.dataset.page = 'home';
   updateProgress(1);
   renderHome();
   initHeroTypewriter();

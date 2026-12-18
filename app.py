@@ -64,9 +64,13 @@ def load_products():
         curated = json.load(f)
     catalog_path = os.path.join(base_path, 'data', 'products_catalog.json')
     catalog = json.load(open(catalog_path)) if os.path.exists(catalog_path) else []
-    products = curated + catalog
+    sephora_path = os.path.join(base_path, 'data', 'sephora_2023.json')
+    sephora = json.load(open(sephora_path)) if os.path.exists(sephora_path) else []
+    products = curated + catalog + sephora
+    strong = {'retinol', 'retinal', 'glycolic acid', 'lactic acid', 'salicylic acid', 'mandelic acid', 'benzoyl peroxide'}
     for p in products:
         clean_active_tags(p)
+        p.setdefault('strong_actives', bool(strong & {i.lower() for i in p.get('ingredients', [])}))
         p['shop_url'], p['shop_label'] = shop_link(p)
     return products
 
@@ -121,6 +125,8 @@ _seph_path = os.path.join(os.path.dirname(__file__), 'data', 'sephora_products.j
 SEPHORA = json.load(open(_seph_path)) if os.path.exists(_seph_path) else []
 for _p in SEPHORA:
     _p['shop_url'], _p['shop_label'] = shop_link(_p)
+_seen = {(p['brand'].lower(), p['name'].lower()) for p in PRODUCTS}
+SEPHORA = [p for p in SEPHORA if (p['brand'].lower(), p['name'].lower()) not in _seen]
 LOOKUP = {p['id']: p for p in PRODUCTS + SEPHORA}
 _SEARCH_INDEX = [(p['id'], (p['brand'] + ' ' + p['name']).lower()) for p in PRODUCTS + SEPHORA]
 
@@ -300,6 +306,8 @@ def score_product(product, profile):
     product_skin = product.get('skin_types', [])
     if 'all' in product_skin:
         score += 20
+    elif not product_skin:
+        score += 10          # the seller doesn't say: neutral, between a match and a mismatch
     else:
         matches = sum(1 for s in skin_types if s in product_skin)
         score += matches * 20
@@ -326,6 +334,20 @@ def score_product(product, profile):
         retinoids = set(CONFLICT_RULES[0]['group_a']) | {'retinal'}
         if ings & current or ('retinol' in current and ings & retinoids):
             score -= 30
+
+    # Tie-breaker: well-reviewed products rank higher among equally good fits.
+    # Ratings are shrunk toward 4.2 when there are few reviews, and the bonus (up to ~8)
+    # is smaller than one skin-type or concern match (20), so fit always comes first.
+    if product.get('rating'):
+        n = product.get('reviews', 0)
+        r = (product['rating'] * n + 4.2 * 50) / (n + 50)
+        score += max(-8, min(8, (r - 4.2) * 16))
+        if r < 3.6:          # clearly poorly reviewed, even after adjusting for few reviews
+            score -= 20
+
+    # Beginners get gentler products: strong exfoliating acids and retinoids rank lower
+    if profile.get('experience') == 'beginner' and product.get('strong_actives'):
+        score -= 12
 
     # Sensitivity filters
     if 'fragrance_free' in sensitivities and not product['fragrance_free']:
@@ -583,9 +605,25 @@ def get_ingredients():
     return jsonify(INGREDIENT_INFO)
 
 
+@app.after_request
+def _compress(resp):
+    """Gzip large JSON responses (the product list is ~800 KB uncompressed)."""
+    import gzip
+    if (resp.mimetype == 'application/json' and 'gzip' in request.headers.get('Accept-Encoding', '')
+            and not resp.direct_passthrough and resp.status_code == 200
+            and len(resp.get_data()) > 20000 and 'Content-Encoding' not in resp.headers):
+        resp.set_data(gzip.compress(resp.get_data(), 6))
+        resp.headers['Content-Encoding'] = 'gzip'
+        resp.headers['Vary'] = 'Accept-Encoding'
+    return resp
+
+
 @app.route('/api/products', methods=['GET'])
 def get_products():
-    return jsonify(PRODUCTS)
+    """Light product list for the Products page (no full ingredient lists)."""
+    keep = ('id', 'name', 'brand', 'type', 'price', 'price_tier', 'skin_types', 'concerns',
+            'fragrance_free', 'alcohol_free', 'rating', 'reviews', 'review_count', 'shop_url', 'shop_label')
+    return jsonify([{k: p[k] for k in keep if k in p} for p in PRODUCTS])
 
 
 if __name__ == '__main__':

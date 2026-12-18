@@ -19,7 +19,7 @@ A skincare web app that turns a 6-question quiz into a personalized morning and 
 - **Shop:** 292 products, filterable by skin type, product type, price, concern and preferences. Cross Cleanse doesn't sell anything: each product links to an Amazon search for that exact product, and clicks are tracked anonymously
 
 ## Check my routine
-Add the products you already use (search 1,594 products, or paste any ingredient list, for example from an Amazon product page). `routine_check.py` flags:
+Add the products you already use (search 3,000+ products, or paste any ingredient list, for example from an Amazon product page). `routine_check.py` flags:
 - **Clashes between products**, using the same 4 conflict rules as the quiz, plus doubling up on retinol or exfoliating acids
 - **Ingredients commonly reported to clog pores** (comedogenic ratings of 4–5), shown as a warning for oily, combination or breakout-prone skin
 - **Skin-type fit:** whether the seller labels the product for your skin type, plus fragrance, essential oils and drying alcohol for sensitive or dry skin
@@ -27,6 +27,7 @@ Add the products you already use (search 1,594 products, or paste any ingredient
 Pore-clogging ratings come mostly from older lab tests and depend on concentration, so the site presents them as "watch for breakouts", not a verdict.
 
 ## Data
+- **1,733 Sephora products (2023)** with full ingredient lists, US prices, ratings and review counts: [Sephora Products and Skincare Reviews](https://www.kaggle.com/datasets/nadyinky/sephora-products-and-skincare-reviews) by Nady Inky. Only face-routine products with a real ingredient list are kept (cleansers, toners, serums, eye care, moisturizers, sunscreen, masks, exfoliators, oils). Sephora's "Good for" and "Best for" labels map to the quiz's concerns and skin types; key ingredients are detected from the full list. Converted by `scripts/import_sephora_2023.py` into `data/sephora_2023.json`.
 - **Texture photo** from Pexels (free license, no attribution required): cream streaks by Jana Kukebal.
 - **60 hand-curated products** from widely available brands (`data/products.json`)
 - **1,302 Sephora products with full ingredient lists** for the routine checker: the [Cosmetics datasets by kingabzpro](https://www.kaggle.com/datasets/kingabzpro/cosmetics-datasets) (1,472 products with ingredients and skin-type labels; 170 without a real ingredient list were dropped). Converted by `scripts/import_sephora.py` into `data/sephora_products.json`.
@@ -81,7 +82,7 @@ sql/                    SQL queries for product metrics
 | 1. [Market research](research/01-market-research.md): how many people struggle to choose skincare | Done |
 | 2. User research: [plan](research/02-user-research-plan.md) and [findings](research/03-user-research-findings.md) | Done (exploratory) |
 | 3. [Product requirements (PRD)](docs/PRD.md) and design decisions | v1.1 |
-| 4. Validation: [usability test round 1](research/05-usability-test-findings.md) → M3 fixes; A/B test and modeling | In progress |
+| 4. Validation: [usability test round 1](research/05-usability-test-findings.md) → M3 fixes → [round 2 script](research/06-usability-test-script-round2.md); A/B test and modeling | In progress |
 | 5. Results and next steps | To do |
 
 ## Built with

@@ -23,41 +23,68 @@
     <nav class="nav-links" aria-label="Main">
       <button class="nav-link" data-nav="catalog" onclick="showSection('catalog')">Products</button>
       <button class="nav-link" data-nav="checker" onclick="showSection('checker')">Check my routine</button>
-      <button class="btn btn-small" onclick="showSection('quiz')">Take the quiz</button>
     </nav>
+    <button class="btn btn-small nav-cta" onclick="showSection('quiz')">Take the quiz</button>
   </div>
 </header>
 
+<div class="deco" aria-hidden="true">
+  <img class="bub deco-b1" src="/static/img/bubble.webp" width="528" height="528" alt="" decoding="async" loading="lazy" />
+  <img class="bub deco-b2" src="/static/img/bubble.webp" width="528" height="528" alt="" decoding="async" loading="lazy" />
+  <img class="bub deco-b3" src="/static/img/bubble.webp" width="528" height="528" alt="" decoding="async" loading="lazy" />
+  <img class="bub deco-b4" src="/static/img/bubble.webp" width="528" height="528" alt="" decoding="async" loading="lazy" />
+  <img class="bub deco-b5" src="/static/img/bubble.webp" width="528" height="528" alt="" decoding="async" loading="lazy" />
+</div>
 <main id="main">
 
 <!-- ═══════════ HOME ═══════════ -->
 <section id="section-home" class="section active">
 
-  <div class="hero" data-scroll id="hero">
-    <div class="hero-text">
-      <h1 class="hero-title">A routine made for<br /><em>your skin.</em><span class="caret" aria-hidden="true"></span></h1>
-      <p class="hero-sub">Answer six short questions. We'll match products to your skin, explain each pick in plain words, and warn you about ingredients that shouldn't be mixed.</p>
-      <div class="hero-actions">
-        <button class="btn" onclick="showSection('quiz')">Take the 2-minute quiz</button>
-        <button class="btn btn-ghost" onclick="showSection('checker')">Check products I already use</button>
+  <div class="hero-wrap" data-scroll id="hero">
+    <div class="hero">
+      <div class="hero-art" aria-hidden="true">
+        <div class="mascot-glow"></div>
+        <img class="mascot" src="/static/img/mascot.webp" width="1002" height="1002" alt="" decoding="async" fetchpriority="high" />
+        <div class="mascot-floor"></div>
+          <img class="bub hb1" src="/static/img/bubble.webp" width="528" height="528" alt="" decoding="async" />
+          <img class="bub hb2" src="/static/img/bubble.webp" width="528" height="528" alt="" decoding="async" />
+          <img class="bub hb3" src="/static/img/bubble.webp" width="528" height="528" alt="" decoding="async" />
+          <img class="bub hb4" src="/static/img/bubble.webp" width="528" height="528" alt="" decoding="async" />
+          <img class="bub hb5" src="/static/img/bubble.webp" width="528" height="528" alt="" decoding="async" />
+          <img class="bub hb6" src="/static/img/bubble.webp" width="528" height="528" alt="" decoding="async" />
+          <img class="bub hb7" src="/static/img/bubble.webp" width="528" height="528" alt="" decoding="async" />
+          <img class="bub hb8" src="/static/img/bubble.webp" width="528" height="528" alt="" decoding="async" />
       </div>
-      <p class="hero-note">Free, no account needed. We don't sell anything.</p>
+      <div class="hero-text">
+        <h1 class="hero-title">A routine made for <em>your skin.</em><span class="caret" aria-hidden="true"></span></h1>
+        <p class="hero-sub">Answer six short questions and get a routine that fits your skin, with every pick explained.</p>
+        <form class="hero-search" role="search" onsubmit="heroSearch(event)">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></svg>
+          <label for="hero-q" class="visually-hidden">Search products or brands</label>
+          <input id="hero-q" type="search" placeholder="Search 2,000+ products or brands" autocomplete="off" />
+          <button type="button" class="btn" onclick="showSection('quiz')">Take the quiz <span aria-hidden="true">&rarr;</span></button>
+        </form>
+      </div>
     </div>
+  </div>
 
-    <div class="hero-art" aria-hidden="true">
-      <span class="drop" style="--s:54px;--x:-8%;--y:14%;--speed:90;--depth:14"></span>
-      <span class="drop" style="--s:22px;--x:4%;--y:4%;--speed:160;--depth:22"></span>
-      <span class="drop" style="--s:34px;--x:92%;--y:36%;--speed:120;--depth:-18"></span>
-      <span class="drop" style="--s:14px;--x:98%;--y:20%;--speed:200;--depth:-26"></span>
-      <span class="drop" style="--s:70px;--x:84%;--y:86%;--speed:60;--depth:10"></span>
-      <span class="drop" style="--s:18px;--x:-2%;--y:70%;--speed:180;--depth:24"></span>
-      <svg viewBox="0 0 420 480" class="hero-svg">
+  <section class="rows" aria-label="What you can do">
+    <div class="row" data-scroll>
+      <div class="row-media media-sky"><img class="row-obj trio" src="/static/img/trio.webp" width="924" height="824" alt="" aria-hidden="true" loading="lazy" decoding="async" /></div>
+      <div class="row-text">
+        <h2 class="h2"><button class="row-link" onclick="showSection('quiz')">Get matched faster.</button></h2>
+        <p>Six quick questions about your skin, budget and what you already use. Your starter routine comes first, the full one is a tap away.</p>
+      </div>
+    </div>
+    <div class="row row-flip" data-scroll>
+      <div class="row-media media-blush"><svg viewBox="0 0 420 480" class="row-svg" aria-hidden="true">
         <defs>
+          <linearGradient id="archSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#C6D9F2"/><stop offset=".62" stop-color="#DCE4F4"/><stop offset="1" stop-color="#F3DCE2"/></linearGradient>
           <clipPath id="arch"><path d="M20 480V210C20 105 105 20 210 20s190 85 190 190v270z"/></clipPath>
           <linearGradient id="glass" x1="0" x2="1"><stop offset="0" stop-color="#FFFFFF" stop-opacity=".9"/><stop offset="1" stop-color="#E3EBF5" stop-opacity=".9"/></linearGradient>
         </defs>
         <g clip-path="url(#arch)">
-          <rect width="420" height="480" fill="#C9DCF0"/>
+          <rect width="420" height="480" fill="url(#archSky)"/>
           <g class="leaf-shadow" fill="#4F7DB8" opacity=".22">
             <path d="M326.0 350.0 L326.7 342.5 L327.3 334.9 L327.9 327.3 L328.4 319.7 L328.8 312.1 L329.1 304.4 L329.4 296.7 L329.6 289.0 L329.7 281.3 L329.7 273.5 L329.6 265.7 L329.5 257.9 L329.3 250.2 L329.0 242.4 L328.6 234.5 L328.1 226.7 L327.6 218.9 L327.0 211.1 L326.3 203.3 L325.5 195.5 L324.6 187.7 L323.7 179.9 L322.7 172.1 L321.5 164.4 L320.3 156.6 L319.1 148.9 L317.7 141.2 L316.2 133.5 L314.7 125.9 L313.1 118.2 L311.4 110.7 L309.6 103.1 L307.7 95.6 L305.7 88.1 L303.6 80.6 L301.5 73.2 L299.2 65.8 L296.9 58.5 L294.5 51.2 L292.0 44.0" stroke="#4F7DB8" stroke-width="3.5" fill="none" stroke-linecap="round"/>
             <path d="M329.5 257.9 Q377.9 241.5 386.9 191.2 Q338.5 207.6 329.5 257.9Z"/>
@@ -96,90 +123,35 @@
             <circle cx="299.3" cy="285.5" r="1.2" fill="#fff"/>
           </g>
         </g>
-      </svg>
+      </svg></div>
+      <div class="row-text">
+        <h2 class="h2"><button class="row-link" onclick="showSection('checker')">Check what you already use.</button></h2>
+        <p>Add your products and we'll flag clashes, pore-clogging ingredients and anything that doesn't suit your skin.</p>
+      </div>
     </div>
-  </div>
-
-
-  <ul class="promises">
-    <li><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M8 24 24 8M10 8h4v4M18 20h4v4" /><circle cx="9" cy="23" r="3"/><circle cx="23" cy="9" r="3"/></svg><span>Flags ingredients that clash</span></li>
-    <li><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M6 8h20v14H14l-6 5v-5H6z"/><path d="M11 14h10M11 18h6"/></svg><span>Explains every pick in plain words</span></li>
-    <li><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="10"/><path d="M16 10v6l4 3"/></svg><span>Six questions, about two minutes</span></li>
-    <li><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M6 10h20l-2 14H8z"/><path d="M12 10a4 4 0 0 1 8 0"/></svg><span>Links to buy; we sell nothing</span></li>
-  </ul>
-
-  <section class="band how" aria-labelledby="how-title">
-    <h2 id="how-title" class="h2">How it works</h2>
-    <div class="how-scroll">
-      <ol class="how-steps">
-        <li data-step="1" class="active"><span class="how-num">1</span><h3>Answer six questions</h3><p>Your skin type, what bothers you, your budget, and anything you already use.</p></li>
-        <li data-step="2"><span class="how-num">2</span><h3>Start with the essentials</h3><p>Get a short starter routine first. The full routine is one tap away when you want more.</p></li>
-        <li data-step="3"><span class="how-num">3</span><h3>Know what not to mix</h3><p>If two products shouldn't be used together, we name them and tell you what to do instead.</p></li>
-      </ol>
-      <div class="how-stage" aria-hidden="true">
-        <div class="stage-card">
-          <div class="scene active" data-scene="1">
-            <p class="scene-q">What's your skin type?</p>
-            <span class="scene-opt">Dry</span><span class="scene-opt pick">Combination</span><span class="scene-opt">Oily</span><span class="scene-opt">Sensitive</span>
-            <span class="scene-btn">Continue</span>
-          </div>
-          <div class="scene" data-scene="2">
-            <p class="scene-q">Your starter routine</p>
-            <div class="scene-row"><i class="mini m1"></i><span>Cleanser</span><b>Step 1</b></div>
-            <div class="scene-row"><i class="mini m2"></i><span>Serum</span><b>Step 2</b></div>
-            <div class="scene-row"><i class="mini m3"></i><span>Moisturizer</span><b>Step 3</b></div>
-            <div class="scene-row"><i class="mini m4"></i><span>Sunscreen</span><b>Morning</b></div>
-          </div>
-          <div class="scene" data-scene="3">
-            <p class="scene-warn">Don't use these together</p>
-            <div class="scene-pair"><span>Retinol</span><em>+</em><span>Exfoliating acid</span></div>
-            <p class="scene-tip">Use them on different nights: acids one night, retinol the next.</p>
-          </div>
-        </div>
+    <div class="row" data-scroll>
+      <div class="row-media media-photo"><img src="/static/img/cream-streaks-1000.webp" srcset="/static/img/cream-streaks-1000.webp 1000w, /static/img/cream-streaks-2000.webp 2000w" sizes="(max-width: 960px) 100vw, 560px" width="1000" height="500" alt="" aria-hidden="true" loading="lazy" decoding="async" /></div>
+      <div class="row-text">
+        <h2 class="h2"><button class="row-link" onclick="showSection('catalog')">Know what's inside.</button></h2>
+        <p>2,000+ products with prices, ratings and plain-language notes on what each ingredient does.</p>
       </div>
     </div>
   </section>
 
-  <div class="photo-row" data-scroll aria-hidden="true">
-    <div class="photo"><img src="/static/img/cream-streaks-2000.webp" srcset="/static/img/cream-streaks-1000.webp 1000w, /static/img/cream-streaks-2000.webp 2000w" sizes="(max-width: 1240px) 100vw, 1160px" width="2000" height="1000" alt="" loading="lazy" decoding="async" /></div>
-  </div>
-
-  <section class="band" aria-labelledby="steps-title">
-    <div class="band-head">
-      <h2 id="steps-title" class="h2">Browse by step</h2>
-      <button class="link" onclick="showSection('catalog')">See all products</button>
+  <footer class="sky-footer">
+    <div class="sky-panel">
+      <div class="sky-brand"><span class="logo-mark" aria-hidden="true">✦</span> Cross Cleanse</div>
+      <div class="sky-cta">
+        <p class="sky-title">Find a routine that fits.</p>
+        <p class="sky-sub">Free, no account needed. We don't sell anything.</p>
+        <button class="btn btn-small" onclick="showSection('quiz')">Take the quiz</button>
+      </div>
+      <nav class="sky-links" aria-label="Footer">
+        <button class="link" onclick="showSection('catalog')">Products</button>
+        <button class="link" onclick="showSection('checker')">Check my routine</button>
+      </nav>
     </div>
-    <div class="category-row" id="category-row"></div>
-  </section>
-
-  <section class="band library" aria-labelledby="lib-title">
-    <div class="library-intro">
-      <h2 id="lib-title" class="h2">What the ingredients actually do</h2>
-      <p>Labels are full of names nobody explains. Here are the ones you'll see most in our routines.</p>
-    </div>
-    <dl class="library-list" id="library-list"></dl>
-  </section>
-
-  <section class="checker-band" aria-labelledby="cb-title" data-scroll>
-    <svg class="gel" viewBox="0 0 220 340" aria-hidden="true">
-      <defs><linearGradient id="gelg" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity=".16"/><stop offset="1" stop-color="#fff" stop-opacity=".04"/></linearGradient></defs>
-      <path d="M92 8c12-6 26-6 36 0 6 4 8 12 8 22v50c0 4 2 6 8 6h6c8 0 12 4 12 12v20c0 6 4 10 12 14 18 10 28 30 28 56 0 40-4 70-2 100 2 30-18 44-52 44H72c-34 0-54-14-52-44 2-30-2-60-2-100 0-26 10-46 28-56 8-4 12-8 12-14V98c0-8 4-12 12-12h6c6 0 8-2 8-6V30c0-10 2-18 8-22z" fill="url(#gelg)" stroke="#fff" stroke-opacity=".35" stroke-width="2"/>
-      <path d="M100 18c-4 4-5 10-5 18" stroke="#fff" stroke-opacity=".85" stroke-width="4" stroke-linecap="round" fill="none"/>
-      <path d="M40 150c-6 8-9 18-9 30" stroke="#fff" stroke-opacity=".7" stroke-width="4" stroke-linecap="round" fill="none"/>
-      <path d="M176 300c4-6 6-14 6-22" stroke="#fff" stroke-opacity=".35" stroke-width="3" stroke-linecap="round" fill="none"/>
-      <circle cx="196" cy="326" r="9" fill="url(#gelg)" stroke="#fff" stroke-opacity=".35" stroke-width="1.5"/><circle cx="193" cy="323" r="2" fill="#fff" fill-opacity=".8"/>
-    </svg>
-    <div>
-      <h2 id="cb-title" class="h2">Wondering if your current routine works?</h2>
-      <p>Add the products you already use. We'll flag clashes, ingredients that can clog pores, and anything that doesn't suit your skin type.</p>
-    </div>
-    <button class="btn btn-light" onclick="showSection('checker')">Check my routine</button>
-  </section>
-
-  <footer class="footer">
-    <div class="footer-brand">Cross Cleanse</div>
-    <p>Cross Cleanse doesn't sell products. Links go to Amazon search results. Recommendations are general skincare guidance, not medical advice; for ongoing skin problems, see a dermatologist.</p>
-    <p class="footer-small">© 2026 Cross Cleanse. We collect anonymous usage stats only: no names, no emails.</p>
+    <p class="sky-fine">Links go to Amazon search results. Recommendations are general skincare guidance, not medical advice; for ongoing skin problems, see a dermatologist. We collect anonymous usage stats only.</p>
   </footer>
 </section>
 
@@ -336,8 +308,8 @@
 
     <h2 class="h3">Your products</h2>
     <div class="search">
-      <label for="checker-search" class="visually-hidden">Search 1,594 products by name or brand</label>
-      <input id="checker-search" type="search" placeholder="Search by product or brand, like CeraVe or Drunk Elephant" autocomplete="off" oninput="checkerSearch(this.value)" />
+      <label for="checker-search" class="visually-hidden">Search products by name or brand</label>
+      <input id="checker-search" type="search" placeholder="Search 3,000+ products, like CeraVe or Drunk Elephant" autocomplete="off" oninput="checkerSearch(this.value)" />
       <ul class="search-results" id="checker-results"></ul>
     </div>
     <button class="link paste-toggle" onclick="togglePaste()" aria-expanded="false" id="paste-toggle">Can't find it? Paste its ingredient list</button>
@@ -371,7 +343,7 @@
     <div class="catalog-head">
       <div>
         <h1 class="h1">Products</h1>
-        <p class="lede">Every product we can recommend. Filter by what matters to you.</p>
+        <p class="lede">2,000+ products with prices, ratings and ingredients. Filter by what matters to you.</p>
       </div>
       <button class="btn" onclick="showSection('quiz')">Get matched instead</button>
     </div>
@@ -433,11 +405,16 @@
       </aside>
 
       <div class="catalog-main">
+        <div class="search catalog-search">
+          <label for="catalog-search" class="visually-hidden">Search products</label>
+          <input id="catalog-search" type="search" placeholder="Search by product or brand" autocomplete="off" oninput="catalogSearch()" />
+        </div>
         <div class="catalog-toolbar">
           <span id="resultsCount"></span>
           <label class="sort">Sort
             <select id="sortSelect" onchange="applyCatalogFilters()">
-              <option value="default">Recommended</option>
+              <option value="default">Most popular</option>
+              <option value="rating">Highest rated</option>
               <option value="price-asc">Price, low to high</option>
               <option value="price-desc">Price, high to low</option>
               <option value="name">Name, A to Z</option>
@@ -445,9 +422,18 @@
           </label>
         </div>
         <div class="catalog-grid" id="catalog-grid"></div>
+        <button class="btn btn-ghost catalog-more" id="catalog-more" onclick="showMoreProducts()" hidden>Show more</button>
       </div>
     </div>
   </div>
+
+  <section class="band library" aria-labelledby="lib-title">
+    <div class="library-intro">
+      <h2 id="lib-title" class="h2">What the ingredients actually do</h2>
+      <p>Labels are full of names nobody explains. Here are the ones you'll see most in our routines.</p>
+    </div>
+    <dl class="library-list" id="library-list"></dl>
+  </section>
 </section>
 
 </main>
