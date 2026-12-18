@@ -1198,3 +1198,12 @@ body::before { background: #F8F9FD; }
 html.rv-on .rv.in { animation-fill-mode: backwards; }
 .search-results .ext-tag { display: inline-block; margin-left: .5rem; font-size: .72rem; color: #3A4358; background: #EEF1FB; border-radius: 999px; padding: .05rem .5rem; }
 .search-credit { padding: .55rem 1rem .7rem; font-size: .78rem; color: var(--frost-soft); border-top: 1px solid rgba(15, 27, 61, .08); }
+
+/* Logo star: a soft pink glow on hover, keyboard focus and tap */
+.logo-mark { transition: transform .3s cubic-bezier(.22, 1, .36, 1), color .25s, text-shadow .25s, filter .25s; }
+.logo:hover .logo-mark, .logo:focus-visible .logo-mark, .logo:active .logo-mark {
+  color: #F28DB8;
+  text-shadow: 0 0 6px rgba(255, 170, 205, .95), 0 0 14px rgba(242, 141, 184, .75), 0 0 26px rgba(200, 170, 255, .55);
+  filter: brightness(1.08);
+}
+.logo:active .logo-mark { transform: rotate(20deg) scale(1.35); }

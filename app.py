@@ -118,6 +118,9 @@ def clean_active_tags(p):
 
 PRODUCTS = load_products()
 import ingredient_guide
+# Changes whenever app.js or style.css change, so browsers fetch the new files instead of an old cached copy
+ASSET_VERSION = str(int(max(os.path.getmtime(os.path.join(os.path.dirname(__file__), 'static', f))
+                            for f in ('js/app.js', 'css/style.css'))))
 import external_products
 INGREDIENT_GUIDE = ingredient_guide.build(PRODUCTS)
 
@@ -497,7 +500,7 @@ def concern_coverage(products, profile):
 
 @app.route('/')
 def index():
-    return render_template('index.html')
+    return render_template('index.html', v=ASSET_VERSION)
 
 
 @app.route('/api/routine', methods=['POST'])
