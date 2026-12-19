@@ -1283,3 +1283,6 @@ html.rv-on .rv.in { animation-fill-mode: backwards; }
 .card-foot .shop-links { align-items: flex-start; width: 100%; }
 .shop-alt { white-space: normal; line-height: 1.5; }
 .product-action .shop-links { align-items: flex-start; }
+/* closing groups show the closed arrow straight away */
+.filter-panel .fdrop.closing > summary::after { transform: translateY(-2px) rotate(45deg); }
+.filter-toggle[aria-expanded="false"] svg { transform: none; }

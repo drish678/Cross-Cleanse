@@ -489,15 +489,22 @@ function toggleFilterPanel(force) {
 // Smoothly grow or shrink an element's height (and fade it), then leave it in its natural state
 function slide(el, open, done) {
   const isPanel = el.id === 'filter-panel';
-  const show = () => isPanel ? (el.hidden = false) : el.parentElement.open = true;
-  const hide = () => isPanel ? (el.hidden = true) : el.parentElement.open = false;
+  const owner = isPanel ? el : el.parentElement;
+  const show = () => isPanel ? (el.hidden = false) : (owner.open = true);
+  const hide = () => { if (isPanel) el.hidden = true; else owner.open = false; owner.classList.remove('closing'); };
   if (REDUCED || !el.animate) { open ? show() : hide(); done && done(); return; }
-  if (el._anim) el._anim.cancel();
+  if (el._anim) { el._anim.cancel(); el._anim = null; }
+  owner.classList.toggle('closing', !open);           // arrow turns the moment you click, not when the motion ends
   if (open) show();
-  const full = el.scrollHeight;
-  const frames = [{ height: '0px', opacity: 0, transform: 'translateY(-6px)' }, { height: full + 'px', opacity: 1, transform: 'none' }];
+  const full = el.getBoundingClientRect().height || el.scrollHeight;
   el.style.overflow = 'hidden';
-  el._anim = el.animate(open ? frames : frames.reverse(), { duration: open ? 340 : 240, easing: 'cubic-bezier(.22, 1, .36, 1)' });
+  el._anim = open
+    // opening: quick start, gentle landing
+    ? el.animate([{ height: '0px', opacity: 0 }, { height: full + 'px', opacity: 1 }],
+                 { duration: 300, easing: 'cubic-bezier(.22, 1, .36, 1)' })
+    // closing: short and accelerating, so it feels snappy instead of lingering
+    : el.animate([{ height: full + 'px', opacity: 1 }, { height: '0px', opacity: 0 }],
+                 { duration: 170, easing: 'cubic-bezier(.55, 0, .9, .45)' });
   el._anim.onfinish = () => { el.style.overflow = ''; el._anim = null; if (!open) hide(); done && done(); };
 }
 
