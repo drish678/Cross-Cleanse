@@ -255,10 +255,13 @@ function rateStar(n) {
 // Cross Cleanse doesn't sell products: each product links to an Amazon search for it.
 function shopLink(p) {
   if (!p.shop_url) return '';
-  const main = `<a class="shop-link" href="${esc(p.shop_url)}" target="_blank" rel="noopener noreferrer"
-            onclick="track('product_click', ${Number(p.id)})">${esc(p.shop_label || 'Shop')}<span class="visually-hidden"> for ${esc(p.name)} (opens in a new tab)</span></a>`;
-  const alt = p.amazon_url ? `<a class="shop-alt" href="${esc(p.amazon_url)}" target="_blank" rel="noopener noreferrer"
-            onclick="track('product_click', ${Number(p.id)})">or find it on Amazon<span class="visually-hidden"> (opens in a new tab)</span></a>` : '';
+  const ext = (href, text, extra = '') => `<a class="${extra}" href="${esc(href)}" target="_blank" rel="noopener noreferrer"
+            onclick="track('product_click', ${Number(p.id)})">${text}<span class="visually-hidden"> (opens in a new tab)</span></a>`;
+  const main = ext(p.shop_url, esc(p.shop_label || 'Shop') + `<span class="visually-hidden"> for ${esc(p.name)}</span>`, 'shop-link');
+  // Sephora pages can disappear when a product is discontinued: offer Sephora's own search and Amazon
+  const alt = p.sephora_search
+    ? `<span class="shop-alt">Not there? ${ext(p.sephora_search, 'Search Sephora')} or ${ext(p.amazon_url, 'Amazon')}</span>`
+    : (p.amazon_url ? `<span class="shop-alt">${ext(p.amazon_url, 'or find it on Amazon')}</span>` : '');
   return `<span class="shop-links">${main}${alt}</span>`;
 }
 
@@ -268,9 +271,9 @@ function productIcon(type) {
   const shapes = {
     pump: '<rect x="22" y="30" width="36" height="52" rx="7" fill="#23407A"/><rect x="34" y="18" width="12" height="13" fill="#152A54"/><path d="M34 18h22v5h-6" fill="none" stroke="#152A54" stroke-width="4"/><rect x="28" y="48" width="24" height="20" rx="2" fill="#F5F7FA"/>',
     bottle: '<rect x="22" y="32" width="36" height="50" rx="9" fill="#C9DCF0"/><rect x="31" y="18" width="18" height="15" rx="3" fill="#4F7DB8"/><rect x="28" y="50" width="24" height="18" rx="2" fill="#FFFFFF"/>',
-    dropper: '<rect x="24" y="40" width="32" height="42" rx="7" fill="#E3EBF5" stroke="#C3D1E3"/><rect x="32" y="27" width="16" height="14" fill="#6F9BD1"/><ellipse cx="40" cy="22" rx="7" ry="6" fill="#4F7DB8"/><rect x="29" y="56" width="22" height="16" rx="2" fill="#C9DCF0"/>',
+    dropper: '<rect x="24" y="40" width="32" height="42" rx="7" fill="#E3EBF5" stroke="#C3D1E3"/><rect x="31" y="22" width="18" height="19" rx="3" fill="#6F9BD1"/><rect x="29" y="56" width="22" height="16" rx="2" fill="#C9DCF0"/>',
     jar: '<rect x="16" y="50" width="48" height="32" rx="7" fill="#FFFFFF" stroke="#DCE4EE"/><rect x="18" y="38" width="44" height="13" rx="4" fill="#9DBEE3"/>',
-    pot: '<ellipse cx="40" cy="74" rx="26" ry="8" fill="#DCE4EE"/><path d="M14 50h52l-4 24H18z" fill="#4F7DB8"/><ellipse cx="40" cy="50" rx="26" ry="8" fill="#9DBEE3"/><path d="M50 30c6 6 6 14 0 20" stroke="#6F9BD1" stroke-width="3" fill="none"/><rect x="47" y="20" width="6" height="14" rx="3" fill="#C9DCF0"/>',
+    pot: '<rect x="12" y="56" width="56" height="26" rx="8" fill="#FFFFFF" stroke="#DCE4EE"/><rect x="14" y="45" width="52" height="12" rx="4" fill="#B7B3EC"/><rect x="26" y="63" width="28" height="11" rx="2" fill="#EEF0FB"/>',
     tube: '<path d="M26 16h28l-4 52H30z" fill="#6F9BD1"/><rect x="32" y="68" width="16" height="14" rx="2" fill="#1F3A6E"/><rect x="31" y="30" width="18" height="22" rx="1" fill="#F5F7FA"/>',
   };
   return `<svg viewBox="0 0 80 90" aria-hidden="true">${shapes[kind]}</svg>`;
@@ -451,6 +454,7 @@ function toggleFilter(el) {
   if (i >= 0) list.splice(i, 1); else list.push(value);
   el.classList.toggle('selected', i < 0);
   el.setAttribute('aria-pressed', i < 0);
+  if (!REDUCED && el.animate) el.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.1)' }, { transform: 'scale(1)' }], { duration: 260, easing: 'ease-out' });
   updateFilterCounts();
   applyCatalogFilters();
 }
@@ -464,18 +468,47 @@ function updateFilterCounts() {
     d.querySelector('summary').setAttribute('aria-label', d.querySelector('summary span').textContent + (n ? `, ${n} selected` : ''));
   });
   const clear = document.querySelector('.fclear'); if (clear) clear.hidden = total === 0;
-  const all = document.querySelector('.fcount-all'); if (all) { all.textContent = total || ''; all.parentElement.classList.toggle('has-picks', total > 0); }
+  const all = document.querySelector('.fcount-all');
+  if (all) {
+    const changed = all.textContent !== String(total || '');
+    all.textContent = total || ''; all.parentElement.classList.toggle('has-picks', total > 0);
+    if (changed && total && !REDUCED && all.animate) all.animate([{ transform: 'scale(.6)' }, { transform: 'scale(1.15)' }, { transform: 'scale(1)' }], { duration: 320, easing: 'ease-out' });
+  }
   const btn = document.getElementById('filter-toggle'); if (btn) btn.setAttribute('aria-label', 'Filters' + (total ? `, ${total} selected` : ''));
 }
 // Filters open as a panel in the page (it pushes the products down instead of covering them)
 function toggleFilterPanel(force) {
   const panel = document.getElementById('filter-panel'), btn = document.getElementById('filter-toggle');
   const open = force === undefined ? panel.hidden : force;
-  panel.hidden = !open;
+  if (open === !panel.hidden) return;
   btn.setAttribute('aria-expanded', open);
   btn.classList.toggle('open', open);
-  if (!open) btn.focus();
+  slide(panel, open, () => { if (!open) btn.focus(); });
 }
+
+// Smoothly grow or shrink an element's height (and fade it), then leave it in its natural state
+function slide(el, open, done) {
+  const isPanel = el.id === 'filter-panel';
+  const show = () => isPanel ? (el.hidden = false) : el.parentElement.open = true;
+  const hide = () => isPanel ? (el.hidden = true) : el.parentElement.open = false;
+  if (REDUCED || !el.animate) { open ? show() : hide(); done && done(); return; }
+  if (el._anim) el._anim.cancel();
+  if (open) show();
+  const full = el.scrollHeight;
+  const frames = [{ height: '0px', opacity: 0, transform: 'translateY(-6px)' }, { height: full + 'px', opacity: 1, transform: 'none' }];
+  el.style.overflow = 'hidden';
+  el._anim = el.animate(open ? frames : frames.reverse(), { duration: open ? 340 : 240, easing: 'cubic-bezier(.22, 1, .36, 1)' });
+  el._anim.onfinish = () => { el.style.overflow = ''; el._anim = null; if (!open) hide(); done && done(); };
+}
+
+// Each filter group expands and collapses with the same motion
+document.addEventListener('click', e => {
+  const sum = e.target.closest('.filter-panel .fdrop > summary');
+  if (!sum) return;
+  e.preventDefault();
+  const d = sum.parentElement;
+  slide(d.querySelector('.fpanel'), !d.open);
+});
 function clearFilters() {
   activeFilters = { skin: [], type: [], price: [], concern: [], pref: [] };
   document.querySelectorAll('.filters .chip').forEach(c => { c.classList.remove('selected'); c.setAttribute('aria-pressed', false); });

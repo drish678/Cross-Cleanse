@@ -49,7 +49,7 @@
         <form class="hero-search" role="search" onsubmit="heroSearch(event)">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5c.6 4.6 2.9 6.9 7.5 7.5-4.6.6-6.9 2.9-7.5 7.5-.6-4.6-2.9-6.9-7.5-7.5 4.6-.6 6.9-2.9 7.5-7.5Z"/></svg>
           <label for="hero-q" class="visually-hidden">Search products or brands</label>
-          <input id="hero-q" type="search" placeholder="Search 2,000+ products or brands" autocomplete="off" />
+          <input id="hero-q" type="search" placeholder="Search 1,800+ products or brands" autocomplete="off" />
           <button type="submit" class="hs-go" aria-label="Search"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6"/></svg></button>
         </form>
         <p class="hero-alt">Not sure what you need? <button class="link" onclick="showSection('quiz')">Take the 2-minute quiz</button></p>
@@ -225,7 +225,7 @@
       <p id="star-label" class="star-label">1 is not at all, 5 is very confident.</p>
     </div>
 
-    <p class="shop-note results-note">"View at Sephora" opens the exact product page. Amazon doesn't let other sites link straight to its listings, so "Find it on Amazon" opens an Amazon search for that product instead.</p>
+    <p class="shop-note results-note">"View at Sephora" opens the exact product page. Our product data is from 2023, so if Sephora no longer sells something, use "Search Sephora" to find it or its replacement. Amazon doesn't let other sites link straight to its listings, so the Amazon link opens a search for that product.</p>
     <div class="results-foot">
       <button class="btn btn-ghost" onclick="restartQuiz()">Retake the quiz</button>
       <button class="btn btn-ghost" onclick="showSection('checker')">Check other products</button>
@@ -286,7 +286,7 @@
     <div class="catalog-head">
       <div>
         <h1 class="h1">Products</h1>
-        <p class="lede">2,000+ products with prices, ratings and ingredients. Filter by what matters to you.</p>
+        <p class="lede">1,800+ products with prices, ratings and ingredients. Filter by what matters to you.</p>
       </div>
       <button class="btn" onclick="showSection('quiz')">Get matched instead</button>
     </div>
@@ -356,7 +356,7 @@
             </select>
           </label>
         </div>
-        <p class="shop-note">"View at Sephora" opens the exact product page. Amazon doesn't let other sites link straight to its listings, so "Find it on Amazon" opens an Amazon search for that product instead.</p>
+        <p class="shop-note">"View at Sephora" opens the exact product page. Our product data is from 2023, so if Sephora no longer sells something, use "Search Sephora" to find it or its replacement. Amazon doesn't let other sites link straight to its listings, so the Amazon link opens a search for that product.</p>
         <div class="catalog-grid" id="catalog-grid"></div>
         <button class="btn btn-ghost catalog-more" id="catalog-more" onclick="showMoreProducts()" hidden>Show more</button>
       </div>

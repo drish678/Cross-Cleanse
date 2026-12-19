@@ -67,12 +67,14 @@ def load_products():
     catalog = json.load(open(catalog_path)) if os.path.exists(catalog_path) else []
     sephora_path = os.path.join(base_path, 'data', 'sephora_2023.json')
     sephora = json.load(open(sephora_path)) if os.path.exists(sephora_path) else []
+    sephora = [p for p in sephora if not p.get('retired')]     # minis, limited editions, sets, out of stock
     products = curated + catalog + sephora
     strong = {'retinol', 'retinal', 'glycolic acid', 'lactic acid', 'salicylic acid', 'mandelic acid', 'benzoyl peroxide'}
     for p in products:
         clean_active_tags(p)
         p.setdefault('strong_actives', bool(strong & {i.lower() for i in p.get('ingredients', [])}))
         p['shop_url'], p['shop_label'], p['amazon_url'] = shop_link(p)
+        p['sephora_search'] = sephora_search(p) if p.get('sephora_id') else None
     return products
 
 
@@ -91,6 +93,12 @@ def shop_link(p):
     if pid:
         return f'https://www.sephora.com/product/{pid}', 'View at Sephora', amazon
     return amazon, 'Search on Amazon', None
+
+
+def sephora_search(p):
+    """Fallback when a product from the 2023 data is no longer on Sephora: their own search."""
+    name, brand = p.get('name', ''), p.get('brand', '')
+    return 'https://www.sephora.com/search?keyword=' + quote_plus(f"{brand} {name}".strip())
 
 
 # Active ingredients that the conflict rules depend on. The Kaggle catalog's
@@ -645,7 +653,7 @@ def _compress(resp):
 def get_products():
     """Light product list for the Products page (no full ingredient lists)."""
     keep = ('id', 'name', 'brand', 'type', 'price', 'price_tier', 'skin_types', 'concerns',
-            'fragrance_free', 'alcohol_free', 'rating', 'reviews', 'review_count', 'shop_url', 'shop_label', 'amazon_url')
+            'fragrance_free', 'alcohol_free', 'rating', 'reviews', 'review_count', 'shop_url', 'shop_label', 'amazon_url', 'sephora_search')
     return jsonify([{k: p[k] for k in keep if k in p} for p in PRODUCTS])
 
 

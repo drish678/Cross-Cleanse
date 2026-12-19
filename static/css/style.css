@@ -1269,3 +1269,17 @@ html.rv-on .rv.in { animation-fill-mode: backwards; }
 .results-note { margin: 1.5rem 0 .5rem; }
 .filter-panel { grid-template-columns: 1fr; align-items: start; max-width: 720px; padding: .2rem 1.25rem .9rem; }
 .filter-panel .fdrop:last-of-type { border-bottom: 0; }
+
+/* Filter motion: the CSS pop on show is replaced by the JS slide; chevrons turn smoothly; chips ease colour */
+.filter-panel, .filter-panel .fpanel { animation: none; }
+.filter-panel .fdrop > summary::after { transition: transform .3s cubic-bezier(.22, 1, .36, 1); }
+.filter-panel .chip { transition: background .2s, color .2s, box-shadow .2s; }
+.filter-toggle svg { transition: transform .3s cubic-bezier(.22, 1, .36, 1); }
+.filter-toggle.open svg { transform: rotate(180deg); }
+.shop-alt a { color: var(--frost-text); text-underline-offset: 2px; }
+.shop-alt { white-space: nowrap; }
+/* Card footer: price on its own line, then the buy links, so nothing spills into the next card */
+.card-foot { flex-direction: column; align-items: flex-start; gap: .65rem; }
+.card-foot .shop-links { align-items: flex-start; width: 100%; }
+.shop-alt { white-space: normal; line-height: 1.5; }
+.product-action .shop-links { align-items: flex-start; }

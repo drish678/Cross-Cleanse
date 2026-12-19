@@ -159,6 +159,9 @@ def main(src):
             rows.append({
                 'id': 20000 + i,
                 'sephora_id': r['product_id'].strip(),
+                # minis, jumbo/limited editions, sets, refills and out-of-stock items are often gone from
+                # Sephora now, so they are kept out of the shop and recommendations
+                'retired': bool(RETIRE.search(r['product_name']) or r.get('limited_edition') == '1' or r.get('out_of_stock') == '1'),
                 'name': r['product_name'].strip(),
                 'brand': r['brand_name'].strip(),
                 'type': ptype, 'step': step,
